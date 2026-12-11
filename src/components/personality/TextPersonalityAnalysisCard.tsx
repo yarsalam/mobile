@@ -13,6 +13,8 @@ import {
   useSetTextAnalysisConsent,
   useTextAnalysisConsent,
   useTextOceanEstimate,
+  usePersonalityMatchingConsent,
+  useSetPersonalityMatchingConsent,
   type TextOceanAssessment,
 } from '../../api/mutations/personality/useTextPersonality';
 
@@ -37,6 +39,66 @@ export default function TextPersonalityAnalysisCard() {
   const estimateMutation = useRunTextOceanEstimate();
 
   const assessment = unwrapAssessment(estimateQuery.data);
+  const matchingConsentQuery = usePersonalityMatchingConsent();
+  const matchingConsentMutation = useSetPersonalityMatchingConsent();
+  const matchingConsent = matchingConsentQuery.data;
+  const matchingSources = matchingConsent?.eligibleSources ?? [];
+
+  const sourceLabel = (source: string) =>
+    source === 'validated_questionnaire'
+      ? 'پرسش‌نامه اعتبارسنجی‌شده'
+      : source === 'self_authored_profile_and_messages'
+        ? 'تحلیل متن‌های خوداظهاری'
+        : 'منبع اعتبارسنجی‌شده';
+
+  const grantMatchingConsent = (source: string) => {
+    Alert.alert(
+      'رضایت مستقل برای Matching',
+      `آیا اجازه می‌دهید منبع «${sourceLabel(source)}» در امتیاز سازگاری شما استفاده شود؟ این رضایت جدا از رضایت تحلیل متن است و هر زمان قابل لغو خواهد بود.`,
+      [
+        {text: 'انصراف', style: 'cancel'},
+        {
+          text: 'اعلام رضایت',
+          onPress: () =>
+            matchingConsentMutation.mutate(
+              {enabled: true, source},
+              {
+                onError: (error: any) =>
+                  Alert.alert(
+                    'ثبت رضایت انجام نشد',
+                    error?.message || 'منبع هنوز شرایط لازم را ندارد.',
+                  ),
+              },
+            ),
+        },
+      ],
+    );
+  };
+
+  const revokeMatchingConsent = () => {
+    Alert.alert(
+      'لغو رضایت Matching',
+      'با لغو این رضایت، داده شخصیت شما در Matching استفاده نخواهد شد. سایر بخش‌های پروفایل و رضایت تحلیل متن تغییر نمی‌کنند.',
+      [
+        {text: 'بازگشت', style: 'cancel'},
+        {
+          text: 'لغو رضایت',
+          style: 'destructive',
+          onPress: () =>
+            matchingConsentMutation.mutate(
+              {enabled: false},
+              {
+                onError: (error: any) =>
+                  Alert.alert(
+                    'لغو رضایت انجام نشد',
+                    error?.message || 'لطفاً دوباره تلاش کنید.',
+                  ),
+              },
+            ),
+        },
+      ],
+    );
+  };
 
   const enableConsent = () => {
     Alert.alert(
@@ -188,8 +250,64 @@ export default function TextPersonalityAnalysisCard() {
         </>
       )}
 
+      <View style={[styles.matchingSection, {borderTopColor: theme.colors.border}]}>
+        <GlobalText style={[styles.resultHeading, {color: theme.colors.text}]}>
+          رضایت جداگانه برای استفاده در Matching
+        </GlobalText>
+        <GlobalText style={[styles.description, {color: theme.colors.text}]}>
+          رضایت تحلیل متن به‌معنای رضایت برای Matching نیست. فقط منبعی می‌تواند در پیشنهادها اثر بگذارد که اعتبارسنجی مستقل سطح C برای هر پنج بُعد آن ثبت شده باشد. نتیجه متنی فعلی و کالیبره‌نشده واجد این شرط نیست.
+        </GlobalText>
+        {matchingConsentQuery.isLoading ? (
+          <ActivityIndicator color={theme.colors.primary} />
+        ) : matchingConsentQuery.isError ? (
+          <GlobalText style={styles.error}>
+            وضعیت رضایت Matching دریافت نشد؛ تا زمان تأیید وضعیت، استفاده از شخصیت مجاز نیست.
+          </GlobalText>
+        ) : matchingConsent?.enabled ? (
+          <View style={styles.consentRow}>
+            <GlobalText style={[styles.enabledText, {color: theme.colors.text}]}>
+              رضایت فعال: {sourceLabel(matchingConsent.source ?? '')}
+            </GlobalText>
+            <TouchableOpacity
+              disabled={matchingConsentMutation.isPending}
+              onPress={revokeMatchingConsent}>
+              <GlobalText style={styles.withdrawText}>لغو رضایت</GlobalText>
+            </TouchableOpacity>
+          </View>
+        ) : matchingSources.length > 0 ? (
+          <View>
+            <GlobalText style={[styles.meta, {color: theme.colors.text}]}>
+              منبع واجد شرایط انتخاب کنید؛ رضایت برای هر منبع جداگانه ثبت می‌شود.
+            </GlobalText>
+            {matchingSources.map(source => (
+              <TouchableOpacity
+                key={source}
+                style={[styles.secondaryButton, {marginTop: 8}]}
+                disabled={matchingConsentMutation.isPending}
+                onPress={() => grantMatchingConsent(source)}>
+                <GlobalText style={styles.buttonText}>
+                  رضایت برای {sourceLabel(source)}
+                </GlobalText>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : (
+          <GlobalText style={[styles.meta, {color: theme.colors.text}]}>
+            در حال حاضر هیچ منبع شخصیت واجد اعتبارسنجی سطح C نیست؛ بنابراین این داده‌ها فقط برای خودشناسی و زمینه کمکی استفاده می‌شوند و در Matching وارد نمی‌شوند.
+          </GlobalText>
+        )}
+        {matchingConsentMutation.data?.indexRefresh === 'pending' ? (
+          <GlobalText style={[styles.meta, {color: theme.colors.text, marginTop: 8}]}>
+            به‌روزرسانی شاخص پیشنهادها کامل نشد؛ وضعیت رضایت را دوباره بررسی کنید و در صورت غیرفعال بودن، بعداً دوباره تلاش کنید.
+          </GlobalText>
+        ) : null}
+      </View>
+
       {consentMutation.isError ? (
         <GlobalText style={styles.error}>ثبت تغییر رضایت ناموفق بود. وضعیت را دوباره بررسی کنید.</GlobalText>
+      ) : null}
+      {matchingConsentMutation.isError ? (
+        <GlobalText style={styles.error}>تغییر رضایت Matching ناموفق بود. وضعیت را دوباره بررسی کنید.</GlobalText>
       ) : null}
     </View>
   );
@@ -205,6 +323,7 @@ const styles = StyleSheet.create({
   consentRow: {flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6},
   enabledText: {fontSize: 13, fontWeight: '600'},
   withdrawText: {color: '#dc2626', fontWeight: '600'},
+  matchingSection: {borderTopWidth: StyleSheet.hairlineWidth, marginTop: 18, paddingTop: 16},
   results: {marginTop: 16},
   resultHeading: {fontWeight: 'bold', fontSize: 15, textAlign: 'right', marginBottom: 6},
   meta: {fontSize: 12, lineHeight: 20, textAlign: 'right'},
