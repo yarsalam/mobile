@@ -8,6 +8,16 @@ export interface TextAnalysisConsent {
   revokedAt: string | null;
 }
 
+export interface PersonalityMatchingConsent {
+  enabled: boolean;
+  source: string | null;
+  eligibleSources: string[];
+  policyVersion: string | null;
+  grantedAt: string | null;
+  revokedAt: string | null;
+  indexRefresh?: 'completed' | 'pending';
+}
+
 export interface OceanDimensionEstimate {
   score: number;
   confidence: number;
@@ -40,6 +50,7 @@ type EstimateResponse = {
 
 const CONSENT_KEY = ['personality', 'text-analysis-consent'] as const;
 const ESTIMATE_KEY = ['personality', 'text-ocean-estimate'] as const;
+const MATCHING_CONSENT_KEY = ['personality', 'matching-consent'] as const;
 
 const unwrap = <T,>(value: any): T => (value?.data ?? value) as T;
 
@@ -64,6 +75,24 @@ export async function setTextAnalysisConsent(enabled: boolean) {
   );
 }
 
+export async function getPersonalityMatchingConsent() {
+  return unwrap<PersonalityMatchingConsent>(
+    await fetchWithAuth('/personality/matching-consent'),
+  );
+}
+
+export async function setPersonalityMatchingConsent(input: {
+  enabled: boolean;
+  source?: string;
+}) {
+  return unwrap<PersonalityMatchingConsent>(
+    await fetchWithAuth('/personality/matching-consent', {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
 export async function runTextOceanEstimate() {
   return unwrap<TextOceanAssessment>(
     await fetchWithAuth('/personality/ocean/text-estimate', {
@@ -77,6 +106,25 @@ export function useTextAnalysisConsent() {
     queryKey: CONSENT_KEY,
     queryFn: getTextAnalysisConsent,
     staleTime: 30_000,
+  });
+}
+
+export function usePersonalityMatchingConsent() {
+  return useQuery({
+    queryKey: MATCHING_CONSENT_KEY,
+    queryFn: getPersonalityMatchingConsent,
+    staleTime: 15_000,
+  });
+}
+
+export function useSetPersonalityMatchingConsent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setPersonalityMatchingConsent,
+    onSuccess: async (consent) => {
+      queryClient.setQueryData(MATCHING_CONSENT_KEY, consent);
+      await queryClient.invalidateQueries({queryKey: MATCHING_CONSENT_KEY});
+    },
   });
 }
 
