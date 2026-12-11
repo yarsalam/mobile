@@ -298,7 +298,7 @@ export default function TextPersonalityAnalysisCard() {
         )}
         {matchingConsentMutation.data?.indexRefresh === 'pending' ? (
           <GlobalText style={[styles.meta, {color: theme.colors.text, marginTop: 8}]}>
-            رضایت ثبت شده است؛ به‌روزرسانی شاخص پیشنهادها در صف بازسازی قرار دارد.
+            به‌روزرسانی شاخص پیشنهادها کامل نشد؛ وضعیت رضایت را دوباره بررسی کنید و در صورت غیرفعال بودن، بعداً دوباره تلاش کنید.
           </GlobalText>
         ) : null}
       </View>
