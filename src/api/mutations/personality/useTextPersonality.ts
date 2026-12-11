@@ -149,7 +149,10 @@ export function useSetTextAnalysisConsent() {
           assessment: null,
         });
       }
-      await queryClient.invalidateQueries({queryKey: ESTIMATE_KEY});
+      await Promise.all([
+        queryClient.invalidateQueries({queryKey: ESTIMATE_KEY}),
+        queryClient.invalidateQueries({queryKey: MATCHING_CONSENT_KEY}),
+      ]);
     },
   });
 }
