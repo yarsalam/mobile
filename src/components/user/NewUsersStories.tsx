@@ -10,6 +10,7 @@ import GlobalText from '../GlobalText';
 import LinearGradient from 'react-native-linear-gradient';
 import {useTheme} from '../../context/MainContext';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import LoadingWrapper from '../LoadingWrapper';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -70,7 +71,7 @@ const NewUsersStories: React.FC<NewUsersStoriesProps> = ({
                 end={{x: 1, y: 1}}
                 style={styles.gradientBorder}>
                 <View style={styles.avatarWrapper}>
-                  <Image
+                  <AuthorizedImage
                     source={getUserAvatarSource({
                       avatarUrl: item.avatar ?? null,
                       gender: item.gender,

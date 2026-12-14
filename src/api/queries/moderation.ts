@@ -2,10 +2,14 @@ import {fetchWithAuth} from '../../lib/fetchWithAuth';
 
 const BASE = '/moderation';
 
-export const checkMessage = (text: string, receiverId: number) =>
+export const checkMessage = (
+  text: string,
+  receiverId: number,
+  operationId?: string,
+) =>
   fetchWithAuth(`${BASE}/check`, {
     method: 'POST',
-    body: JSON.stringify({text, receiverId}),
+    body: JSON.stringify({text, receiverId, operationId}),
   });
 
 export const checkMessageAsync = (text: string, receiverId: number, messageId?: number) =>

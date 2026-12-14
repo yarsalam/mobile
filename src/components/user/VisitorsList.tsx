@@ -11,6 +11,7 @@ import {useTheme} from '../../context/MainContext';
 import EmptyState from '../EmptyState';
 import CustomButton from '../CustomButtonProps';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import LoadingWrapper from '../LoadingWrapper';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -80,7 +81,7 @@ const VisitorsList: React.FC<VisitorsListProps> = ({
         style={[styles.card, item.checked && styles.cardRead]}>
         {/* آواتار + badge تعداد */}
         <View style={styles.avatarWrapper}>
-          <Image source={avatarSource} style={styles.avatar} />
+          <AuthorizedImage source={avatarSource} style={styles.avatar} />
           {item.visitCount > 1 && (
             <View style={styles.countBadge}>
               <GlobalText style={styles.countText}>

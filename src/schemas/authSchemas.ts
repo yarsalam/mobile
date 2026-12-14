@@ -61,7 +61,7 @@ const baseMultiStepProfileSchema = z.object({
   phone: z.string(),
   nickname: z
     .string({message: 'نام کاربری الزامی است'})
-    .min(2, 'نام کاربری حداقل 3 حرفی باشد')
+    .min(3, 'نام کاربری حداقل 3 حرفی باشد')
     .max(7, 'نام کاربری حداکثر 7 حرفی باشد')
     .regex(/^[\u0600-\u06FF\s]+$/, 'نام کاربری باید فارسی باشد'),
   birthDate: z.object({

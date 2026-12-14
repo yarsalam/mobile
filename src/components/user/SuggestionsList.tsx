@@ -10,6 +10,7 @@ import GlobalText from '../GlobalText';
 import {useTheme} from '../../context/MainContext';
 import {useAuth} from '../../context/AuthContext';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import LoadingWrapper from '../LoadingWrapper';
 import {useNavigation} from '@react-navigation/native';
 import {useSuggestionsList} from '../../api/mutations/useSuggestionsList';
@@ -79,7 +80,7 @@ const SuggestionsList: React.FC = () => {
         activeOpacity={0.8}
         onPress={() => navigation.navigate('UserProfile', {user: item})}
         style={styles.card}>
-        <Image source={avatarSource} style={styles.avatar} />
+        <AuthorizedImage source={avatarSource} style={styles.avatar} />
         <GlobalText style={styles.name}>
           {item.nickname}
           {ageText}

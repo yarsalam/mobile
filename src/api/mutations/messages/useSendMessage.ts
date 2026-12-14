@@ -8,6 +8,7 @@ interface SendMessageVariables {
   content: string;
   tempId: number;
   acceptModerationWarning?: boolean;
+  operationId?: string;
   from_id?: number;
   to_id?: number;
   read_at?: null;
@@ -22,6 +23,7 @@ export const useSendMessage = () => {
         to_id: variables.receiverId,
         content: variables.content,
         acceptModerationWarning: variables.acceptModerationWarning,
+        operationId: variables.operationId,
       });
     },
     // این متد قبل از mutationFn فراخوانی می‌شود و امکان optimistic update را می‌دهد

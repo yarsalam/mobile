@@ -114,7 +114,7 @@ android {
         abi {
             enable true
             reset()
-            include "arm64-v8a", "armeabi-v7a"
+            include "arm64-v8a", "armeabi-v7a", "x86_64"
             universalApk false
         }
     }
@@ -137,6 +137,7 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            manifestPlaceholders = [usesCleartextTraffic: "true"]
         }
         release {
             signingConfig signingConfigs.release

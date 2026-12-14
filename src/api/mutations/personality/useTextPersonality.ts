@@ -4,6 +4,7 @@ import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 export interface TextAnalysisConsent {
   enabled: boolean;
   policyVersion: string | null;
+  requiredPolicyVersion?: string;
   grantedAt: string | null;
   revokedAt: string | null;
 }
@@ -24,6 +25,8 @@ export interface TextOceanAssessment {
   input?: {
     profileCharacters?: number;
     ownMessageCount?: number;
+    assistantPromptCount?: number;
+    totalAuthoredMessageCount?: number;
     totalCharacters?: number;
   };
   scores?: Partial<Record<

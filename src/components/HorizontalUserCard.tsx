@@ -4,6 +4,7 @@ import GlobalText from './GlobalText';
 import { useTheme } from '../context/MainContext';
 import { getAgeFromShamsiBirthYear } from '../utils/getShamsiYear';
 import { getUserAvatarSource } from '../utils/imageUtils';
+import AuthorizedImage from './image/AuthorizedImage';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -36,7 +37,7 @@ const HorizontalUserCard: React.FC<HorizontalUserCardProps> = ({ user, onPress }
       style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
       activeOpacity={0.8}
     >
-      <Image source={avatarSource} style={styles.image} />
+      <AuthorizedImage source={avatarSource} style={styles.image} />
       <View style={styles.infoContainer}>
         <GlobalText style={styles.name}>{nickname}</GlobalText>
         {age && <GlobalText style={styles.detail}>{age} ساله</GlobalText>}

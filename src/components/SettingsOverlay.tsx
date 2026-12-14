@@ -10,6 +10,7 @@ import {useTheme} from '../context/MainContext';
 import {useAuth} from '../context/AuthContext';
 import {useImageContext} from '../context/ImageContext';
 import {getUserAvatarSource} from '../utils/imageUtils';
+import AuthorizedImage from './image/AuthorizedImage';
 import GlobalText from './GlobalText';
 import ThemePicker from './ThemePicker';
 
@@ -19,6 +20,8 @@ interface SettingsOverlayProps {
   overlayAnim: Animated.Value;
   panelWidth: number;
 }
+
+const AnimatedAuthorizedImage = Animated.createAnimatedComponent(AuthorizedImage);
 
 const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
   visible,
@@ -62,7 +65,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.userInfo}>
-            <Animated.Image source={avatarSource} style={styles.avatar} />
+            <AnimatedAuthorizedImage source={avatarSource} style={styles.avatar} />
             <GlobalText style={styles.userName}>
               {user?.nickname || 'کاربر'}
             </GlobalText>

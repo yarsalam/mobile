@@ -1,11 +1,11 @@
-import React, {useState} from 'react';import {
+import React, {useState} from 'react';
+import {
   View,
   FlatList,
   TouchableOpacity,
   Alert,
   Modal,
   StyleSheet,
-  Image,
 } from 'react-native';
 import {useNavigation, NavigationProp} from '@react-navigation/native'; // NavigationProp را import کنید
 import {useTheme} from '../../context/MainContext';
@@ -13,6 +13,7 @@ import {useDeleteAllMessages} from '../../api/mutations/messages/useDeleteAllMes
 import {useDeleteMessage} from '../../api/mutations/messages/useDeleteMessage';
 import {useMarkAsRead} from '../../api/mutations/messages/useMarkAsRead';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import GlobalText from '../GlobalText';
 import EmptyState from '../EmptyState';
 
@@ -127,7 +128,7 @@ const MessageList: React.FC<Props> = ({data, isLoading, onRefresh}) => {
       style={[styles.card, {backgroundColor: theme.colors.card}]}
       onPress={() => handlePressItem(item)}>
       <View style={styles.cardContent}>
-        <Image
+        <AuthorizedImage
           source={getUserAvatarSource({
             avatarUrl: item.avatarUrl,
             gender: item.gender || 'men',

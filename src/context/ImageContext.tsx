@@ -11,27 +11,33 @@ import {
   uploadImageApi,
   deleteImageApi,
   setMainImageApi,
-} from '../api/queries/image'; // توابع از فایل جدا
+  updateImageVisibilityApi,
+  UserImageDto,
+  UpdateImageVisibilityPayload,
+} from '../api/queries/image';
 import {useToast} from './ToastContext';
 
-export interface Image {
-  id: number;
-  url: string;
-  isMain: boolean;
+export type Image = UserImageDto;
+
+export type DeleteImageParams = {
   filename: string;
-}
+  newMainImageId?: number | null;
+};
+
 interface ImageContextType {
   images: Image[];
   mainImage?: Image;
   refetch: () => Promise<any>;
-  uploadImage: ReturnType<typeof useMutation<FormData, unknown, FormData>>;
-  deleteImage: UseMutationResult<void, Error, DeleteImageParams>;
-  setMainImage: ReturnType<typeof useMutation<unknown, unknown, string>>;
+  uploadImage: UseMutationResult<unknown, Error, FormData>;
+  deleteImage: UseMutationResult<unknown, Error, DeleteImageParams>;
+  setMainImage: UseMutationResult<unknown, Error, number>;
+  updateImageVisibility: UseMutationResult<
+    unknown,
+    Error,
+    UpdateImageVisibilityPayload
+  >;
 }
-type DeleteImageParams = {
-  filename: string;
-  newMainImageId?: number; // به‌جای filename
-};
+
 const ImageContext = createContext<ImageContextType | undefined>(undefined);
 
 export const ImageProvider = ({children}: {children: React.ReactNode}) => {
@@ -45,41 +51,73 @@ export const ImageProvider = ({children}: {children: React.ReactNode}) => {
     enabled: !!user?.id,
   });
 
-  const images = fetchedData?.images ?? [];
-  const mainImage = images.find((img: Image) => img.isMain === true);
+  // This context is the authenticated owner's management view.
+  // The backend owner endpoint must return the management DTO.
+  const images = (fetchedData?.images ?? []) as Image[];
 
-  const uploadImage = useMutation({
+  const mainImage = images.find(
+    img =>
+      img.isMain === true &&
+      img.approved === true &&
+      img.moderationStatus === 'approved',
+  );
+
+  const uploadImage = useMutation<unknown, Error, FormData>({
     mutationFn: uploadImageApi,
-    onSuccess: () => {
-      showToast('تصویر با موفقیت آپلود شد', 'success');
-      refetch();
+    onSuccess: async () => {
+      showToast('تصویر بارگذاری شد و پس از تأیید قابل نمایش خواهد بود', 'success');
+      await queryClient.invalidateQueries({
+        queryKey: ['my-images', user?.id],
+      });
     },
     onError: () => {
       showToast('آپلود تصویر با خطا مواجه شد', 'error');
     },
   });
 
-  const deleteImage = useMutation<void, Error, DeleteImageParams>({
+  const deleteImage = useMutation<unknown, Error, DeleteImageParams>({
     mutationFn: ({filename, newMainImageId}) =>
       deleteImageApi(filename, newMainImageId),
-    onSuccess: () => {
+    onSuccess: async () => {
       showToast('تصویر با موفقیت حذف شد', 'success');
-      queryClient.invalidateQueries({queryKey: ['images']});
+      await queryClient.invalidateQueries({
+        queryKey: ['my-images', user?.id],
+      });
     },
     onError: () => {
       showToast('حذف تصویر با خطا مواجه شد', 'error');
     },
   });
 
-  const setMainImage = useMutation({
+  const setMainImage = useMutation<unknown, Error, number>({
     mutationFn: setMainImageApi,
-    onSuccess: () => {
+    onSuccess: async () => {
       showToast('تصویر اصلی با موفقیت تنظیم شد', 'success');
-      refetch();
+      await queryClient.invalidateQueries({
+        queryKey: ['my-images', user?.id],
+      });
     },
     onError: () => {
       showToast('تنظیم تصویر اصلی با خطا مواجه شد', 'error');
     },
+  });
+
+  const updateImageVisibility = useMutation<
+    unknown,
+    Error,
+    UpdateImageVisibilityPayload
+  >({
+    mutationFn: updateImageVisibilityApi,
+    onSuccess: async () => {
+      showToast('سطح نمایش تصویر به‌روزرسانی شد', 'success');
+      await queryClient.invalidateQueries({
+        queryKey: ['my-images', user?.id],
+      });
+    },
+		onError: (error) => {
+			console.error('[ImageVisibility] Update failed:', error);
+			showToast('تغییر سطح نمایش تصویر ناموفق بود', 'error');
+		},
   });
 
   return (
@@ -91,11 +129,13 @@ export const ImageProvider = ({children}: {children: React.ReactNode}) => {
         uploadImage,
         deleteImage,
         setMainImage,
+        updateImageVisibility,
       }}>
       {children}
     </ImageContext.Provider>
   );
 };
+
 export const useImageContext = () => {
   const context = useContext(ImageContext);
   if (!context) {

@@ -1,9 +1,9 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {View, ScrollView, Dimensions, StyleSheet} from 'react-native';
 import UserCard, {CARD_WIDTH} from './UserCard';
 import PromotionCard from '../PromotionCard';
 import {useFeed} from '../../api/intractions/mutations/intractionsMutation';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import LoadingWrapper from '../LoadingWrapper';
 import {useHintTour} from '../hints/HintTourContext';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -20,6 +20,7 @@ const FeedSlider = () => {
   const {
     feed,
     isLoading,
+    refreshFeed,
     handleLike,
     handleSuperLike,
     handlePass,
@@ -28,6 +29,12 @@ const FeedSlider = () => {
   } = useFeed(30);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshFeed();
+    }, [refreshFeed]),
+  );
 
   // ── اسلاید خودکار ──
   const currentIndexRef = useRef(0);

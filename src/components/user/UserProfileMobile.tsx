@@ -20,6 +20,7 @@ import GlobalText from '../GlobalText';
 import ImageSlider from '../image/ImageSlider';
 import EmptyState from '../EmptyState';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import {useToast} from '../../context/ToastContext';
 import {RootStackParamList} from '../../../types/rootStackParamList';
 
@@ -282,7 +283,7 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Image
+              <AuthorizedImage
                 source={avatarSource}
                 style={{
                   width: AVATAR_SIZE,

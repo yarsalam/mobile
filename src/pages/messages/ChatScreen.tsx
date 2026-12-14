@@ -141,12 +141,21 @@ const ChatScreen = ({route}: Props) => {
 
   // ═══ SEND / EDIT ═══
   const proceedToSend = useCallback(
-    (text: string, acceptModerationWarning = false) => {
+    (
+      text: string,
+      acceptModerationWarning = false,
+      operationId?: string,
+    ) => {
       if (!authUser?.id) return;
 
       if (editingMessageId) {
         editMutation.mutate(
-          {messageId: editingMessageId, content: text, acceptModerationWarning},
+          {
+            messageId: editingMessageId,
+            content: text,
+            acceptModerationWarning,
+            operationId,
+          },
           {
             onSuccess: () => {
               setEditingMessageId(null);
@@ -164,7 +173,14 @@ const ChatScreen = ({route}: Props) => {
       } else {
         const tempId = Date.now() + Math.random();
         sendMutation.mutate(
-          {senderId: authUser.id, receiverId: userId, content: text, tempId, acceptModerationWarning},
+          {
+            senderId: authUser.id,
+            receiverId: userId,
+            content: text,
+            tempId,
+            acceptModerationWarning,
+            operationId,
+          },
           {
             onSuccess: () => setInputText(''),
             onError: (e: any) =>
