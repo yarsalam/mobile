@@ -3,7 +3,8 @@ import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 
 export interface PersonalityMatchingConsent {
   enabled: boolean;
-  matchingEligible: boolean;
+  source: string | null;
+  eligibleSources: string[];
   policyVersion: string | null;
   grantedAt: string | null;
   revokedAt: string | null;
@@ -19,11 +20,12 @@ export async function getPersonalityMatchingConsent() {
   );
 }
 
-export async function setPersonalityMatchingConsent(enabled: boolean) {
+export async function setPersonalityMatchingConsent(input: boolean | {enabled: boolean; source?: string}) {
+  const body = typeof input === 'boolean' ? {enabled: input} : input;
   return unwrap<PersonalityMatchingConsent>(
     await fetchWithAuth('/personality/matching-consent', {
       method: 'PATCH',
-      body: JSON.stringify({enabled}),
+      body: JSON.stringify(body),
     }),
   );
 }
