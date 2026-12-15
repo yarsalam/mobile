@@ -31,6 +31,11 @@ export default function Bfi29QuestionnaireCard() {
   const items = data?.instrument.items ?? [];
 
   useEffect(() => {
+    if (!enabled) {
+      setAnswers({});
+      setShowForm(false);
+      return;
+    }
     if (assessment?.answers) {
       setAnswers(
         Object.fromEntries(
@@ -38,7 +43,7 @@ export default function Bfi29QuestionnaireCard() {
         ),
       );
     }
-  }, [assessment?.assessedAt]);
+  }, [enabled, assessment?.assessedAt]);
 
   const grantConsent = () => {
     Alert.alert(
@@ -62,6 +67,7 @@ export default function Bfi29QuestionnaireCard() {
           style: 'destructive',
           onPress: () => {
             consentMutation.mutate(false);
+            setAnswers({});
             setShowForm(false);
           },
         },
