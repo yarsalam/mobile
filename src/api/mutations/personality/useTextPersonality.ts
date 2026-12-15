@@ -1,7 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 
-export type TextAnalysisSource = 'profile' | 'messages' | 'support_tickets';
+export type TextAnalysisSource = 'profile' | 'messages' | 'support_tickets' | 'assistant_prompts';
 
 export interface TextAnalysisConsent {
   enabled: boolean;
