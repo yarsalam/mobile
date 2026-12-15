@@ -10,6 +10,7 @@ import {
 const SOURCE_LABELS: Record<string, string> = {
   validated_questionnaire: 'پرسش‌نامه اعتبارسنجی‌شده',
   self_authored_profile_and_messages: 'تحلیل متنی اعتبارسنجی‌شده',
+  combined_validated_sources: 'ترکیب اعتبارسنجی‌شدهٔ پرسش‌نامه و متن',
 };
 
 export default function PersonalityMatchingConsentCard() {
