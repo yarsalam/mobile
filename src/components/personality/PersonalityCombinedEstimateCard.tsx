@@ -87,12 +87,7 @@ export default function PersonalityCombinedEstimateCard() {
       <TouchableOpacity
         style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
         disabled={buildMutation.isPending || query.isLoading}
-        onPress={() => buildMutation.mutate(undefined, {
-          onError: (error: any) => {
-            const message = error?.message || 'برای ساخت گزارش، رضایت فعال و ارزیابی معتبر لازم است.';
-            console.warn('Combined personality estimate failed:', message);
-          },
-        })}>
+        onPress={() => buildMutation.mutate()}>
         {buildMutation.isPending ? (
           <ActivityIndicator color="#fff" />
         ) : (
