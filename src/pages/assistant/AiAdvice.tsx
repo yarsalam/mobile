@@ -8,6 +8,7 @@ import {useAdvice} from '../../api/mutations/assistant/aiAssistantHooks';
 import FeedbackWidget from '../../components/user/FeedbackWidget';
 // Text-derived OCEAN is explicitly consent-gated and never used as a Matching signal.
 import TextPersonalityAnalysisCard from '../../components/personality/TextPersonalityAnalysisCard';
+import PersonalityCombinedEstimateCard from '../../components/personality/PersonalityCombinedEstimateCard';
 
 
 const AiAdvice = () => {
@@ -23,6 +24,7 @@ const AiAdvice = () => {
         <SectionWithLine text="مشاوره هوشمند" />
         <FeedbackWidget feature="assistant" context="guidance_123" />
         <TextPersonalityAnalysisCard />
+        <PersonalityCombinedEstimateCard />
         {/* خلاصه */}
         <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
           <GlobalText style={styles.sectionTitle}>خلاصه وضعیت</GlobalText>
