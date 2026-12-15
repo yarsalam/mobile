@@ -1,8 +1,11 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 
+export type TextAnalysisSource = 'profile' | 'messages' | 'support_tickets';
+
 export interface TextAnalysisConsent {
   enabled: boolean;
+  sources?: TextAnalysisSource[];
   policyVersion: string | null;
   requiredPolicyVersion?: string;
   grantedAt: string | null;
@@ -28,6 +31,8 @@ export interface TextOceanAssessment {
     assistantPromptCount?: number;
     totalAuthoredMessageCount?: number;
     totalCharacters?: number;
+    sourceDocumentCount?: number;
+    sourceCounts?: Record<string, number>;
   };
   scores?: Partial<Record<
     'openness' | 'conscientiousness' | 'extraversion' | 'agreeableness' | 'neuroticism',
@@ -58,11 +63,11 @@ export async function getTextOceanEstimate() {
   );
 }
 
-export async function setTextAnalysisConsent(enabled: boolean) {
+export async function setTextAnalysisConsent(input: {enabled: boolean; sources?: TextAnalysisSource[]}) {
   return unwrap<TextAnalysisConsent>(
     await fetchWithAuth('/personality/text-analysis-consent', {
       method: 'PATCH',
-      body: JSON.stringify({enabled}),
+      body: JSON.stringify(input),
     }),
   );
 }
