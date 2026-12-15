@@ -71,11 +71,12 @@ export async function getTextOceanEstimate() {
   );
 }
 
-export async function setTextAnalysisConsent(input: {enabled: boolean; sources?: TextAnalysisSource[]}) {
+export async function setTextAnalysisConsent(input: boolean | {enabled: boolean; sources?: TextAnalysisSource[]}) {
+  const body = typeof input === 'boolean' ? {enabled: input} : input;
   return unwrap<TextAnalysisConsent>(
     await fetchWithAuth('/personality/text-analysis-consent', {
       method: 'PATCH',
-      body: JSON.stringify(input),
+      body: JSON.stringify(body),
     }),
   );
 }
