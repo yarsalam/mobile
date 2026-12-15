@@ -97,6 +97,7 @@ export function useSetBfi29QuestionnaireConsent() {
     mutationFn: setBfi29QuestionnaireConsent,
     onSuccess: async () => {
       await queryClient.invalidateQueries({queryKey: QUERY_KEY});
+      await queryClient.invalidateQueries({queryKey: ['personality', 'combined-auxiliary-estimate']});
     },
   });
 }
