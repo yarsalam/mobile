@@ -16,6 +16,14 @@ export interface OceanDimensionEstimate {
   score: number;
   confidence: number;
   evidence: string[];
+  evidenceRecords?: Array<{
+    sourceType: string;
+    sourceId: string;
+    sourceCreatedAt: string | null;
+    extractedAt: string;
+    quote: string;
+    confidence: number;
+  }>;
   confidenceCalibration: 'uncalibrated';
 }
 
