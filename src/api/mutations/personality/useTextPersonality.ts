@@ -121,6 +121,8 @@ export function useSetTextAnalysisConsent() {
         });
       }
       await queryClient.invalidateQueries({queryKey: ESTIMATE_KEY});
+      await queryClient.invalidateQueries({queryKey: ['personality', 'combined-auxiliary-estimate']});
+      await queryClient.invalidateQueries({queryKey: ['personality', 'combined-auxiliary-estimate']});
     },
   });
 }
