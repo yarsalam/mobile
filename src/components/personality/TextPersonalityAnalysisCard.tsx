@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -14,6 +14,7 @@ import {
   useTextAnalysisConsent,
   useTextOceanEstimate,
   type TextOceanAssessment,
+  type TextAnalysisSource,
 } from '../../api/mutations/personality/useTextPersonality';
 
 const AXES = [
@@ -24,27 +25,58 @@ const AXES = [
   ['neuroticism', 'حساسیت هیجانی'],
 ] as const;
 
+const SOURCE_OPTIONS: Array<{value: TextAnalysisSource; label: string; detail: string}> = [
+  {value: 'profile', label: 'معرفی و پروفایل خودم', detail: 'درباره من، سرگرمی‌ها و ارزش‌های ثبت‌شده'},
+  {value: 'messages', label: 'پیام‌های ارسالی خودم', detail: 'فقط پیام‌های تأییدشده و حذف‌نشده'},
+  {value: 'support_tickets', label: 'تیکت‌های پشتیبانی خودم', detail: 'فقط نوشته‌های خودم؛ بدون تیکت‌های گزارش و مالی'},
+];
+
+function sourceLabel(source: string) {
+  return SOURCE_OPTIONS.find(item => item.value === source)?.label ?? source;
+}
+
 function unwrapAssessment(value: any): TextOceanAssessment | null {
   return value?.assessment ?? value ?? null;
 }
 
 export default function TextPersonalityAnalysisCard() {
   const {theme} = useTheme();
+  const [selectedSources, setSelectedSources] = useState<TextAnalysisSource[]>(['profile', 'messages']);
   const consentQuery = useTextAnalysisConsent();
   const enabled = consentQuery.data?.enabled === true;
   const estimateQuery = useTextOceanEstimate(enabled);
   const consentMutation = useSetTextAnalysisConsent();
   const estimateMutation = useRunTextOceanEstimate();
 
+  useEffect(() => {
+    if (Array.isArray(consentQuery.data?.sources)) {
+      setSelectedSources(consentQuery.data.sources);
+    }
+  }, [consentQuery.data?.sources]);
+
+  const toggleSource = (source: TextAnalysisSource) => {
+    setSelectedSources(current => current.includes(source)
+      ? current.filter(item => item !== source)
+      : [...current, source]);
+  };
+
+  const saveSources = () => {
+    if (selectedSources.length === 0) {
+      Alert.alert('منبعی انتخاب نشده', 'برای تحلیل متن حداقل یک منبع را انتخاب کنید.');
+      return;
+    }
+    consentMutation.mutate({enabled: true, sources: selectedSources});
+  };
+
   const assessment = unwrapAssessment(estimateQuery.data);
 
   const enableConsent = () => {
     Alert.alert(
       'رضایت برای تحلیل متن',
-      'با تأیید شما، متن «درباره من»، سرگرمی‌ها و ارزش‌های ثبت‌شده، حداکثر ۳۰ پیام ارسالی و حذف‌نشده خودتان به دیگر کاربران، و پیام‌هایی که خودتان در گفت‌وگو با دستیار هوش مصنوعی نوشته‌اید (در مجموع حداکثر ۳۰ پیام) برای برآورد پنج بُعد OCEAN تحلیل می‌شود. فقط نوشته‌های خود شما بررسی می‌شوند؛ پاسخ‌های دستیار هوش مصنوعی و پیام‌های دریافتی از دیگران تحلیل یا به شما نسبت داده نمی‌شوند. اطلاعات تماس و پیوندها پیش از تحلیل پالایش می‌شوند. برای پردازش، متن انتخاب‌شده به سرویس هوش مصنوعی بیرونیِ پیکربندی‌شده در یارسلام ارسال می‌شود؛ نگهداری یا پردازش بعدی در سمت ارائه‌دهنده تابع سیاست همان سرویس است. اطلاعات حساس را در متن ننویسید. این برآورد آزمون روان‌سنجی معتبر یا تشخیص بالینی نیست و در Matching استفاده نمی‌شود.',
+      'با تأیید شما فقط منابع انتخاب‌شده تحلیل می‌شوند: متن معرفی و پروفایل خودتان، پیام‌های ارسالیِ تأییدشده و حذف‌نشده، و در صورت انتخاب، متن تیکت‌های پشتیبانی که خودتان نوشته‌اید. پاسخ پشتیبانی، پیام هوش مصنوعی، پیام دریافتی دیگران، تیکت‌های گزارش و مالی وارد تحلیل نمی‌شوند. اطلاعات تماس و پیوندها پیش از تحلیل پالایش می‌شوند. برای پردازش، متن انتخاب‌شده به سرویس هوش مصنوعی بیرونیِ پیکربندی‌شده در یارسلام ارسال می‌شود؛ نگهداری یا پردازش بعدی در سمت ارائه‌دهنده تابع سیاست همان سرویس است. اطلاعات حساس را در متن ننویسید. این برآورد آزمون روان‌سنجی معتبر یا تشخیص بالینی نیست و در Matching استفاده نمی‌شود.',
       [
         {text: 'انصراف', style: 'cancel'},
-        {text: 'می‌پذیرم', onPress: () => consentMutation.mutate(true)},
+        {text: 'می‌پذیرم', onPress: () => saveSources()},
       ],
     );
   };
@@ -58,7 +90,7 @@ export default function TextPersonalityAnalysisCard() {
         {
           text: 'لغو رضایت',
           style: 'destructive',
-          onPress: () => consentMutation.mutate(false),
+          onPress: () => consentMutation.mutate({enabled: false}),
         },
       ],
     );
@@ -78,8 +110,30 @@ export default function TextPersonalityAnalysisCard() {
         تحلیل شخصیت از نوشته‌های خودم (OCEAN)
       </GlobalText>
       <GlobalText style={[styles.description, {color: theme.colors.text}]}>
-        این قابلیت با رضایت جداگانه، متن‌های نوشته‌شده توسط خود شما را ــ از جمله پیام‌هایتان به دستیار هوش مصنوعی ــ برای یافتن شواهد احتمالی پنج بُعد شخصیت بررسی می‌کند؛ پاسخ‌های دستیار و پیام‌های دریافتی از دیگران کنار گذاشته می‌شوند. نتیجه تقریبی و کالیبره‌نشده است و جایگزین پرسش‌نامه نیست.
+        این قابلیت با رضایت جداگانه، فقط منابع انتخاب‌شده و نوشته‌های خود شما را برای یافتن شواهد احتمالی پنج بُعد شخصیت بررسی می‌کند؛ پیام‌های تأییدنشده، پاسخ‌های پشتیبانی و متن‌های هوش مصنوعی کنار گذاشته می‌شوند. نتیجه تقریبی و کالیبره‌نشده است و جایگزین پرسش‌نامه نیست.
       </GlobalText>
+
+      <View style={styles.sourceSelector}>
+        <GlobalText style={[styles.sourceHeading, {color: theme.colors.text}]}>منابع مجاز برای تحلیل</GlobalText>
+        {SOURCE_OPTIONS.map(option => {
+          const checked = selectedSources.includes(option.value);
+          return (
+            <TouchableOpacity
+              key={option.value}
+              style={[styles.sourceOption, {borderColor: theme.colors.border}]}
+              onPress={() => toggleSource(option.value)}
+              disabled={consentMutation.isPending}>
+              <View style={[styles.sourceCheck, {borderColor: checked ? theme.colors.primary : theme.colors.border, backgroundColor: checked ? theme.colors.primary : 'transparent'}]}>
+                {checked ? <GlobalText style={{color: '#fff'}}>✓</GlobalText> : null}
+              </View>
+              <View style={styles.sourceCopy}>
+                <GlobalText style={[styles.sourceLabel, {color: theme.colors.text}]}>{option.label}</GlobalText>
+                <GlobalText style={[styles.meta, {color: theme.colors.text}]}>{option.detail}</GlobalText>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
       {consentQuery.isLoading ? (
         <ActivityIndicator color={theme.colors.primary} />
@@ -115,6 +169,13 @@ export default function TextPersonalityAnalysisCard() {
               <GlobalText style={styles.withdrawText}>لغو رضایت</GlobalText>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            style={[styles.secondaryButton, {backgroundColor: theme.colors.border}]}
+            disabled={consentMutation.isPending}
+            onPress={saveSources}>
+            <GlobalText style={[styles.buttonText, {color: theme.colors.text}]}>ذخیره منابع انتخاب‌شده</GlobalText>
+          </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
@@ -157,10 +218,11 @@ export default function TextPersonalityAnalysisCard() {
                         <GlobalText style={{color: theme.colors.text}}>
                           برآورد: {Math.round(dimension.score * 100)} از ۱۰۰ · اطمینان مدل: حداکثر ۵۰٪ و کالیبره‌نشده
                         </GlobalText>
-                        {dimension.evidence.map((quote, index) => (
-                          <GlobalText key={index} style={[styles.evidence, {color: theme.colors.text}]}>
-                            «{quote}»
-                          </GlobalText>
+                        {(dimension.evidenceRecords?.length ? dimension.evidenceRecords : dimension.evidence.map(quote => ({quote, sourceType: 'unknown', sourceCreatedAt: null, confidence: dimension.confidence}))).map((record, index) => (
+                          <View key={index}>
+                            <GlobalText style={[styles.evidence, {color: theme.colors.text}]}>«{record.quote}»</GlobalText>
+                            <GlobalText style={[styles.meta, {color: theme.colors.text}]}>{sourceLabel(record.sourceType)} · {record.sourceCreatedAt ? record.sourceCreatedAt.slice(0, 10) : 'زمان نامشخص'} · اطمینان ثبت‌شده: {Math.round(record.confidence * 100)}٪ (کالیبره‌نشده)</GlobalText>
+                          </View>
                         ))}
                       </>
                     ) : (
@@ -197,6 +259,12 @@ export default function TextPersonalityAnalysisCard() {
 
 const styles = StyleSheet.create({
   card: {borderWidth: 1, borderRadius: 14, padding: 16, marginBottom: 16},
+  sourceSelector: {marginBottom: 12},
+  sourceHeading: {fontSize: 14, fontWeight: 'bold', textAlign: 'right', marginBottom: 6},
+  sourceOption: {flexDirection: 'row-reverse', alignItems: 'center', borderWidth: 1, borderRadius: 9, padding: 9, marginTop: 6},
+  sourceCheck: {width: 22, height: 22, borderWidth: 1, borderRadius: 5, alignItems: 'center', justifyContent: 'center', marginLeft: 10},
+  sourceCopy: {flex: 1},
+  sourceLabel: {fontSize: 13, fontWeight: '600', textAlign: 'right'},
   title: {fontSize: 17, fontWeight: 'bold', textAlign: 'right', marginBottom: 8},
   description: {fontSize: 13, lineHeight: 22, textAlign: 'right', marginBottom: 14},
   primaryButton: {minHeight: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 8},
