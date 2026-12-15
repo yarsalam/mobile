@@ -222,7 +222,7 @@ export default function TextPersonalityAnalysisCard() {
                         {(dimension.evidenceRecords?.length ? dimension.evidenceRecords : dimension.evidence.map(quote => ({quote, sourceType: 'unknown', sourceCreatedAt: null, confidence: dimension.confidence}))).map((record, index) => (
                           <View key={index}>
                             <GlobalText style={[styles.evidence, {color: theme.colors.text}]}>«{record.quote}»</GlobalText>
-                            <GlobalText style={[styles.meta, {color: theme.colors.text}]}>{sourceLabel(record.sourceType)} · {record.sourceCreatedAt ? record.sourceCreatedAt.slice(0, 10) : 'زمان نامشخص'} · اطمینان ثبت‌شده: {Math.round(record.confidence * 100)}٪ (کالیبره‌نشده)</GlobalText>
+                            <GlobalText style={[styles.meta, {color: theme.colors.text}]}>{sourceLabel(record.sourceType)} · {record.sourceCreatedAt ? `${record.sourceCreatedAt.slice(0, 10)} (${record.sourceTimeKind === 'updated_at' ? 'آخرین بروزرسانی' : 'زمان ثبت'})` : 'زمان نامشخص'} · اطمینان ثبت‌شده: {Math.round(record.confidence * 100)}٪ (کالیبره‌نشده)</GlobalText>
                           </View>
                         ))}
                       </>
