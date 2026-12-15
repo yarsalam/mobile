@@ -20,6 +20,7 @@ export interface OceanDimensionEstimate {
     sourceType: string;
     sourceId: string;
     sourceCreatedAt: string | null;
+    sourceTimeKind?: 'created_at' | 'updated_at';
     extractedAt: string;
     quote: string;
     confidence: number;
@@ -31,6 +32,7 @@ export interface TextOceanAssessment {
   status: string;
   source?: string;
   assessedAt?: string;
+  sourceTypes?: string[];
   matchingEligible: false;
   calibrated: false;
   input?: {
