@@ -7,7 +7,9 @@ interface LoadingWrapperProps {
   skeletonType: 'feed' | 'suggestions' | 'visitors' | 'newUsers';
   skeletonCount?: number;
   children: React.ReactNode;
-  /** کامپوننتی که وقتی بارگذاری تمام شد و داده‌ای وجود نداشت نشان داده شود */
+  /** نمایش خطا فقط وقتی داده قابل نمایش نداریم */
+  errorComponent?: React.ReactNode;
+  /** کامپوننتی که وقتی پاسخ موفق خالی است نشان داده شود */
   emptyComponent?: React.ReactNode;
 }
 
@@ -17,6 +19,7 @@ const LoadingWrapper: React.FC<LoadingWrapperProps> = ({
   skeletonType,
   skeletonCount = 1,
   children,
+  errorComponent,
   emptyComponent,
 }) => {
   // در حال بارگذاری و هنوز داده‌ای نیست → اسکلتون
@@ -24,7 +27,13 @@ const LoadingWrapper: React.FC<LoadingWrapperProps> = ({
     return <DynamicSkeleton type={skeletonType} count={skeletonCount} />;
   }
 
-  // بارگذاری تمام شده و داده‌ای وجود ندارد → تبلیغ / EmptyState
+  // خطای درخواست را با پاسخ موفقِ خالی اشتباه نگیریم.
+  // اگر داده قبلی موجود باشد، آن را هنگام خطای refresh حفظ می‌کنیم.
+  if (!isLoading && !hasData && errorComponent) {
+    return <>{errorComponent}</>;
+  }
+
+  // پاسخ موفق و بدون داده → EmptyState
   if (!isLoading && !hasData) {
     return <>{emptyComponent || null}</>;
   }

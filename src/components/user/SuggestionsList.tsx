@@ -38,7 +38,12 @@ const SuggestionsList: React.FC = () => {
   const userId = user?.id;
 
   // دریافت پیشنهادات از API
-  const {data: suggestions = [], isLoading} = useSuggestionsList(userId, 10);
+  const {
+    data: suggestions = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useSuggestionsList(userId, 10);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const queryClient = useQueryClient();
@@ -115,6 +120,18 @@ const SuggestionsList: React.FC = () => {
         hasData={suggestions.length > 0}
         skeletonType="suggestions"
         skeletonCount={3}
+        errorComponent={
+          isError ? (
+            <View style={{marginTop: 12, alignItems: 'center'}}>
+              <GlobalText>دریافت پیشنهادها با خطا مواجه شد.</GlobalText>
+              <TouchableOpacity
+                onPress={() => void refetch()}
+                accessibilityRole="button">
+                <GlobalText>تلاش دوباره</GlobalText>
+              </TouchableOpacity>
+            </View>
+          ) : undefined
+        }
         emptyComponent={emptyComponent}>
         <FlatList
           data={suggestions}

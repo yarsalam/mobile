@@ -1,6 +1,13 @@
 import React, {useCallback, useEffect, useRef} from 'react';
-import {View, ScrollView, Dimensions, StyleSheet} from 'react-native';
+import {
+  View,
+  ScrollView,
+  Dimensions,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import UserCard, {CARD_WIDTH} from './UserCard';
+import GlobalText from '../GlobalText';
 import PromotionCard from '../PromotionCard';
 import {useFeed} from '../../api/intractions/mutations/intractionsMutation';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
@@ -20,6 +27,7 @@ const FeedSlider = () => {
   const {
     feed,
     isLoading,
+    error,
     refreshFeed,
     handleLike,
     handleSuperLike,
@@ -125,7 +133,19 @@ const FeedSlider = () => {
       <LoadingWrapper
         isLoading={isLoading}
         hasData={feed.length > 0}
-        skeletonType="feed">
+        skeletonType="feed"
+        errorComponent={
+          error ? (
+            <View style={{alignItems: 'center', padding: 16}}>
+              <GlobalText>دریافت فید با خطا مواجه شد.</GlobalText>
+              <TouchableOpacity
+                onPress={() => void refreshFeed()}
+                accessibilityRole="button">
+                <GlobalText>تلاش دوباره</GlobalText>
+              </TouchableOpacity>
+            </View>
+          ) : undefined
+        }>
         <ScrollView
           ref={scrollRef}
           horizontal
