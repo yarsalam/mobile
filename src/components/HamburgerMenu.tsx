@@ -35,7 +35,7 @@ const menuItems: MenuItem[] = [
   {
     id: 'personality',
     title: 'شخصیت‌شناسی',
-    icon: require('../assets/img/sett.png'),
+    icon: require('../assets/img/assistant.png'),
     screen: 'Personality',
   },
   {
