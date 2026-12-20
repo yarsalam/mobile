@@ -1,11 +1,11 @@
 import React, {useCallback} from 'react';
 import {
-  FlatList, TouchableOpacity, StyleSheet,
-  ActivityIndicator, View,
+  FlatList, TouchableOpacity, StyleSheet, View,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import MainLayout from '../theme/MainLayout';
 import GlobalText from '../components/GlobalText';
+import AppLoading from '../components/AppLoading';
 import {useTheme} from '../context/MainContext';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -26,7 +26,7 @@ const TYPE_CONFIG: Record<string, {icon: string; color: string; label: string}> 
 const Interactions = () => {
   const {theme} = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {data: interactions = [], isLoading, refetch} = useInteractions();
+  const {data: interactions = [], isLoading, isRefetching, refetch} = useInteractions();
   const markAsRead = useMarkAsRead();
   const {mutate: markAllRead} = useMarkInteractionsRead();
 
@@ -97,8 +97,8 @@ const Interactions = () => {
         </GlobalText>
       </View>
 
-      {isLoading ? (
-        <ActivityIndicator size="large" style={{marginTop: 40}} color={theme.colors.secondary} />
+      {isLoading && interactions.length === 0 ? (
+        <AppLoading size="large" style={{marginTop: 40}} color={theme.colors.secondary} />
       ) : interactions.length === 0 ? (
         <View style={styles.empty}>
           <GlobalText style={styles.emptyIcon}>💫</GlobalText>
@@ -115,7 +115,7 @@ const Interactions = () => {
           keyExtractor={item => item.id.toString()}
           renderItem={renderItem}
           contentContainerStyle={{padding: 16, gap: 10}}
-          refreshing={isLoading}
+          refreshing={isRefetching}
           onRefresh={refetch}
         />
       )}

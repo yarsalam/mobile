@@ -1,6 +1,8 @@
 import React from 'react';
-import {ActivityIndicator, StyleSheet, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import GlobalText from '../GlobalText';
+import AppLoading from '../AppLoading';
+import AppActionButton from '../AppActionButton';
 import {useTheme} from '../../context/MainContext';
 import {
   useBuildCombinedPersonalityEstimate,
@@ -37,7 +39,7 @@ export default function PersonalityCombinedEstimateCard() {
       </GlobalText>
 
       {query.isLoading ? (
-        <ActivityIndicator color={theme.colors.primary} />
+        <AppLoading size="small" color={theme.colors.primary} />
       ) : query.isError ? (
         <View>
           <GlobalText style={{color: theme.colors.text}}>
@@ -84,16 +86,14 @@ export default function PersonalityCombinedEstimateCard() {
         </GlobalText>
       )}
 
-      <TouchableOpacity
+      <AppActionButton
         style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
-        disabled={buildMutation.isPending || query.isLoading}
-        onPress={() => buildMutation.mutate()}>
-        {buildMutation.isPending ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <GlobalText style={styles.buttonText}>ساخت یا به‌روزرسانی گزارش مقایسه‌ای</GlobalText>
-        )}
-      </TouchableOpacity>
+        loading={buildMutation.isPending}
+        disabled={query.isLoading}
+        onPress={() => buildMutation.mutate()}
+        accessibilityLabel="ساخت یا به‌روزرسانی گزارش مقایسه‌ای">
+        <GlobalText style={styles.buttonText}>ساخت یا به‌روزرسانی گزارش مقایسه‌ای</GlobalText>
+      </AppActionButton>
       {buildMutation.isError ? (
         <GlobalText style={styles.error}>
           گزارش ساخته نشد؛ ابتدا وضعیت رضایت و ارزیابی منابع را بررسی کنید.

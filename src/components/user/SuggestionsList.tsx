@@ -118,6 +118,7 @@ const SuggestionsList: React.FC = () => {
     <View style={styles.wrapper}>
       <LoadingWrapper
         isLoading={isLoading}
+        isRefreshing={isFetching}
         hasData={suggestions.length > 0}
         skeletonType="suggestions"
         skeletonCount={3}

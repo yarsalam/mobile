@@ -4,6 +4,7 @@ import {launchCamera} from 'react-native-image-picker';
 import GlobalText from '../GlobalText';
 import {useRequestVerification} from '../../api/mutations/verification/useVerification';
 import {useTheme} from '../../context/MainContext';
+import AppActionButton from '../AppActionButton';
 
 const FaceVerification = () => {
   const {mutate, isPending} = useRequestVerification();
@@ -37,14 +38,14 @@ const FaceVerification = () => {
 
   return (
     <>
-      <TouchableOpacity
+      <AppActionButton
         style={styles.button}
         onPress={() => setModalVisible(true)}
-        disabled={isPending}>
-        <GlobalText style={styles.buttonText}>
-          {isPending ? 'در حال ارسال...' : 'تأیید چهره'}
-        </GlobalText>
-      </TouchableOpacity>
+        loading={isPending}
+        accessibilityLabel="تأیید چهره"
+        indicatorColor="#fff">
+        <GlobalText style={styles.buttonText}>تأیید چهره</GlobalText>
+      </AppActionButton>
 
       <Modal
         visible={modalVisible}

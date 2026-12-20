@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, FlatList, StyleSheet } from 'react-native';
 import HorizontalUserCard from '../HorizontalUserCard';
+import AppLoading from '../AppLoading';
 import GlobalText from '../GlobalText';
 import { useFilter } from '../../context/FilterContext';
 import { useFilterUsers } from '../../api/mutations/filters/useFilterUsers';
@@ -71,7 +72,7 @@ const UserSearchList = () => {
       onEndReachedThreshold={0.3}
       ListFooterComponent={
         (hasActiveFilters ? fetchingFiltered : fetchingExplore) ? (
-          <ActivityIndicator size="small" style={{ marginVertical: 10 }} />
+          <AppLoading size="small" style={{marginVertical: 10}} />
         ) : undefined
       }
       ListEmptyComponent={

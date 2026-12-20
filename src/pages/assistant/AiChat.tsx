@@ -3,7 +3,6 @@ import {
   View,
   FlatList,
   TextInput,
-  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -12,6 +11,8 @@ import MainLayout from '../../theme/MainLayout';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../../types/rootStackParamList';
 import GlobalText from '../../components/GlobalText';
+import AppActionButton from '../../components/AppActionButton';
+import AppLoading from '../../components/AppLoading';
 import {
   useConversation,
   useSendMessage,
@@ -25,7 +26,7 @@ const AiChat = ({route}: Props) => {
   const flatListRef = useRef<FlatList<any>>(null);
 
   const {data: conversation, isLoading} = useConversation(convId);
-  const {mutate: sendMessage} = useSendMessage();
+  const {mutate: sendMessage, isPending: isSending} = useSendMessage();
 
   const messages = conversation?.messages || [];
 
@@ -68,7 +69,9 @@ const AiChat = ({route}: Props) => {
         onContentSizeChange={() =>
           flatListRef.current?.scrollToEnd({animated: true})
         }
-        refreshing={isLoading}
+        ListEmptyComponent={
+          isLoading ? <AppLoading style={{padding: 24}} /> : undefined
+        }
       />
 
       <KeyboardAvoidingView
@@ -82,9 +85,15 @@ const AiChat = ({route}: Props) => {
             style={styles.textInput}
             multiline
           />
-          <TouchableOpacity onPress={handleSend} style={styles.sendBtn}>
+          <AppActionButton
+            onPress={handleSend}
+            style={styles.sendBtn}
+            loading={isSending}
+            disabled={!inputText.trim()}
+            accessibilityLabel="ارسال پیام"
+            indicatorColor="#fff">
             <GlobalText style={{color: '#fff'}}>ارسال</GlobalText>
-          </TouchableOpacity>
+          </AppActionButton>
         </View>
       </KeyboardAvoidingView>
     </MainLayout>

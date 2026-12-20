@@ -8,10 +8,11 @@ import {
   Platform,
   Modal,
   ActionSheetIOS,
-  ActivityIndicator,
   Text,
 } from 'react-native';
 import MainLayout from '../../theme/MainLayout';
+import AppLoading from '../../components/AppLoading';
+import AppActionButton from '../../components/AppActionButton';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
 import {useAuth} from '../../context/AuthContext';
@@ -407,7 +408,7 @@ const ChatScreen = ({route}: Props) => {
           })
         }
         ListEmptyComponent={
-          isLoading ? <ActivityIndicator size="small" /> : (
+          isLoading ? <AppLoading size="small" /> : (
             <GlobalText style={styles.empty}>گفتگویی وجود ندارد.</GlobalText>
           )
         }
@@ -427,31 +428,26 @@ const ChatScreen = ({route}: Props) => {
             multiline
             textAlignVertical="center"
           />
-          <TouchableOpacity
+          <AppActionButton
             onPress={handleSuggestReply}
             style={styles.suggestBtn}
-            disabled={
-              !latestIncomingMessage ||
-              !!editingMessageId ||
-              checking ||
-              suggestReplyMutation.isPending
-            }>
-            {suggestReplyMutation.isPending ? (
-              <ActivityIndicator size="small" color="#4f46e5" />
-            ) : (
-              <GlobalText style={styles.suggestIcon}>✨</GlobalText>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
+            loading={suggestReplyMutation.isPending}
+            disabled={!latestIncomingMessage || !!editingMessageId || checking}
+            indicatorColor="#4f46e5"
+            indicatorSize="small"
+            accessibilityLabel="پیشنهاد پاسخ">
+            <GlobalText style={styles.suggestIcon}>✨</GlobalText>
+          </AppActionButton>
+          <AppActionButton
             onPress={handleSend}
             style={styles.sendBtn}
-            disabled={checking || !inputText.trim()}>
-            {checking ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <GlobalText style={styles.sendIcon}>📨</GlobalText>
-            )}
-          </TouchableOpacity>
+            loading={checking}
+            disabled={!inputText.trim()}
+            indicatorColor="#fff"
+            indicatorSize="small"
+            accessibilityLabel="ارسال پیام">
+            <GlobalText style={styles.sendIcon}>📨</GlobalText>
+          </AppActionButton>
         </View>
       </KeyboardAvoidingView>
 

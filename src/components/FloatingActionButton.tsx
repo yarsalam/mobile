@@ -2,12 +2,12 @@ import React from 'react';
 import {
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   ViewStyle,
   StyleProp,
   View,
 } from 'react-native';
 import GlobalText from './GlobalText';
+import AppLoading from './AppLoading';
 
 interface FloatingActionButtonProps {
   onPress?: () => void;
@@ -31,7 +31,7 @@ const FloatingActionButton: React.FC<FloatingActionButtonProps> = ({
       onPress={loading ? undefined : onPress}
       disabled={loading}>
       {loading ? (
-        <ActivityIndicator size="small" color="#fff" />
+        <AppLoading size="small" color="#fff" />
       ) : (
         <View style={styles.row}>
           <GlobalText style={styles.icon}>{icon}</GlobalText>

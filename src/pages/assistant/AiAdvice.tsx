@@ -1,6 +1,7 @@
 import React from 'react';
-import {ScrollView, View, StyleSheet, ActivityIndicator} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import MainLayout from '../../theme/MainLayout';
+import AppLoading from '../../components/AppLoading';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
@@ -16,7 +17,7 @@ const AiAdvice = () => {
   const {data: advice, isLoading} = useAdvice();
 
   if (isLoading)
-    return <ActivityIndicator size="large" style={{marginTop: 50}} />;
+    return <MainLayout><AppLoading size="large" style={{marginTop: 50}} /></MainLayout>;
 
   return (
     <MainLayout>

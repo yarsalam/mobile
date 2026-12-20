@@ -3,11 +3,11 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator,
   Alert,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import MainLayout from '../../theme/MainLayout';
+import AppLoading from '../../components/AppLoading';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import { useTheme } from '../../context/MainContext';
@@ -103,10 +103,7 @@ export default function DepositScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator
-          color={theme.colors.primary}
-          style={{ marginTop: 40 }}
-        />
+        <AppLoading size="large" color={theme.colors.primary} style={{marginTop: 40}} />
       ) : (
         <View style={styles.methods}>
           <TouchableOpacity style={styles.method} onPress={handleCard}>

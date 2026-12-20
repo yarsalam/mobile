@@ -133,6 +133,7 @@ const FeedSlider = () => {
     <View style={styles.container}>
       <LoadingWrapper
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         hasData={feed.length > 0}
         skeletonType="feed"
         errorComponent={

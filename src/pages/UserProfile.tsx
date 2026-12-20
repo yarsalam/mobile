@@ -1,4 +1,5 @@
 import React from 'react';
+import AppLoading from '../components/AppLoading';
 import {useRoute} from '@react-navigation/native';
 import {useAuth} from '../context/AuthContext';
 import UserProfileMobile from '../components/user/UserProfileMobile';
@@ -16,7 +17,7 @@ const UserProfile = () => {
 
   const userId = isOwnProfile ? undefined : params?.user; // فقط برای پروفایل دیگران fetch می‌کنیم
 
-  const {data: fetchedUser} = useUserProfile(userId);
+  const {data: fetchedUser, isLoading, isError} = useUserProfile(userId);
 
   // حالت‌های مختلف
   if (isOwnProfile) {
@@ -24,6 +25,14 @@ const UserProfile = () => {
     return (
       <MainLayout>
         <UserProfileMobile user={undefined} />
+      </MainLayout>
+    );
+  }
+
+  if (isLoading || !fetchedUser) {
+    return (
+      <MainLayout>
+        {isError ? null : <AppLoading size="large" style={{flex: 1, justifyContent: 'center', alignItems: 'center'}} />}
       </MainLayout>
     );
   }

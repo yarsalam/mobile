@@ -1,12 +1,13 @@
 import React, {useEffect, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
 import GlobalText from '../GlobalText';
+import AppLoading from '../AppLoading';
+import AppActionButton from '../AppActionButton';
 import {useTheme} from '../../context/MainContext';
 import {
   useRunTextOceanEstimate,
@@ -137,7 +138,7 @@ export default function TextPersonalityAnalysisCard() {
       </View>
 
       {consentQuery.isLoading ? (
-        <ActivityIndicator color={theme.colors.primary} />
+        <AppLoading size="small" color={theme.colors.primary} />
       ) : consentQuery.isError ? (
         <View>
           <GlobalText style={{color: theme.colors.text}}>
@@ -148,16 +149,13 @@ export default function TextPersonalityAnalysisCard() {
           </TouchableOpacity>
         </View>
       ) : !enabled ? (
-        <TouchableOpacity
+        <AppActionButton
           style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
-          disabled={consentMutation.isPending}
-          onPress={enableConsent}>
-          {consentMutation.isPending ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <GlobalText style={styles.buttonText}>مطالعه توضیحات و اعلام رضایت</GlobalText>
-          )}
-        </TouchableOpacity>
+          loading={consentMutation.isPending}
+          onPress={enableConsent}
+          accessibilityLabel="اعلام رضایت تحلیل متن">
+          <GlobalText style={styles.buttonText}>مطالعه توضیحات و اعلام رضایت</GlobalText>
+        </AppActionButton>
       ) : (
         <>
           <View style={styles.consentRow}>
@@ -178,19 +176,17 @@ export default function TextPersonalityAnalysisCard() {
             <GlobalText style={[styles.buttonText, {color: theme.colors.text}]}>ذخیره منابع انتخاب‌شده</GlobalText>
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <AppActionButton
             style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
-            disabled={estimateMutation.isPending || consentMutation.isPending}
-            onPress={runEstimate}>
-            {estimateMutation.isPending ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <GlobalText style={styles.buttonText}>تحلیل متن‌های من</GlobalText>
-            )}
-          </TouchableOpacity>
+            loading={estimateMutation.isPending}
+            disabled={consentMutation.isPending}
+            onPress={runEstimate}
+            accessibilityLabel="اجرای تحلیل متن‌های من">
+            <GlobalText style={styles.buttonText}>تحلیل متن‌های من</GlobalText>
+          </AppActionButton>
 
           {estimateQuery.isLoading ? (
-            <ActivityIndicator color={theme.colors.primary} style={{marginTop: 14}} />
+            <AppLoading size="small" color={theme.colors.primary} style={{marginTop: 14}} />
           ) : estimateQuery.isError ? (
             <GlobalText style={{color: theme.colors.text, marginTop: 12}}>
               نتیجه قبلی دریافت نشد. می‌توانید دوباره تلاش کنید.

@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
@@ -8,6 +7,8 @@ import {
   View,
 } from 'react-native';
 import GlobalText from '../GlobalText';
+import AppLoading from '../AppLoading';
+import AppActionButton from '../AppActionButton';
 import {useTheme} from '../../context/MainContext';
 import {
   useBfi29Questionnaire,
@@ -97,7 +98,7 @@ export default function Bfi29QuestionnaireCard() {
       </GlobalText>
 
       {query.isLoading ? (
-        <ActivityIndicator color={theme.colors.primary} />
+        <AppLoading size="small" color={theme.colors.primary} />
       ) : query.isError || !data ? (
         <View>
           <GlobalText style={{color: theme.colors.text}}>
@@ -108,16 +109,13 @@ export default function Bfi29QuestionnaireCard() {
           </TouchableOpacity>
         </View>
       ) : !enabled ? (
-        <TouchableOpacity
+        <AppActionButton
           style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
-          disabled={consentMutation.isPending}
-          onPress={grantConsent}>
-          {consentMutation.isPending ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <GlobalText style={styles.buttonText}>مطالعه توضیحات و اعلام رضایت</GlobalText>
-          )}
-        </TouchableOpacity>
+          loading={consentMutation.isPending}
+          onPress={grantConsent}
+          accessibilityLabel="اعلام رضایت پرسش‌نامه">
+          <GlobalText style={styles.buttonText}>مطالعه توضیحات و اعلام رضایت</GlobalText>
+        </AppActionButton>
       ) : (
         <>
           <View style={styles.consentRow}>
@@ -197,16 +195,13 @@ export default function Bfi29QuestionnaireCard() {
               <GlobalText style={[styles.note, {color: theme.colors.text}]}>
                 پاسخ داده‌شده: {Object.keys(answers).length} از ۲۹
               </GlobalText>
-              <TouchableOpacity
+              <AppActionButton
                 style={[styles.primaryButton, {backgroundColor: theme.colors.primary}]}
-                disabled={submitMutation.isPending}
-                onPress={submit}>
-                {submitMutation.isPending ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <GlobalText style={styles.buttonText}>ثبت پاسخ‌ها و محاسبه نتیجه</GlobalText>
-                )}
-              </TouchableOpacity>
+                loading={submitMutation.isPending}
+                onPress={submit}
+                accessibilityLabel="ثبت پاسخ‌ها و محاسبه نتیجه">
+                <GlobalText style={styles.buttonText}>ثبت پاسخ‌ها و محاسبه نتیجه</GlobalText>
+              </AppActionButton>
               <TouchableOpacity style={styles.cancelButton} onPress={() => setShowForm(false)}>
                 <GlobalText style={[styles.cancelText, {color: theme.colors.text}]}>بازگشت بدون ثبت</GlobalText>
               </TouchableOpacity>

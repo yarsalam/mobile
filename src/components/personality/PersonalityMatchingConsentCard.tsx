@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View} from 'react-native';
+import {Alert, StyleSheet, TouchableOpacity, View} from 'react-native';
 import GlobalText from '../GlobalText';
+import AppLoading from '../AppLoading';
+import AppActionButton from '../AppActionButton';
 import {useTheme} from '../../context/MainContext';
 import {
   usePersonalityMatchingConsent,
@@ -63,7 +65,7 @@ export default function PersonalityMatchingConsentCard() {
       <GlobalText style={[styles.description, {color: theme.colors.text}]}>
         این رضایت فقط اجازه استفاده از یک منبعِ قبلاً اعتبارسنجی‌شده در Matching را می‌دهد؛ رضایت برای انجام پرسش‌نامه یا تحلیل متن جداگانه است. مدیر نیز نمی‌تواند به‌جای شما رضایت بدهد یا یک برآورد را معتبر اعلام کند.
       </GlobalText>
-      {query.isLoading ? <ActivityIndicator color={theme.colors.primary} /> : query.isError ? (
+      {query.isLoading ? <AppLoading size="small" color={theme.colors.primary} /> : query.isError ? (
         <View>
           <GlobalText style={{color: theme.colors.text}}>وضعیت رضایت دریافت نشد؛ تا زمان تأیید وضعیت، شخصیت‌شناسی غیرفعال می‌ماند.</GlobalText>
           <TouchableOpacity style={styles.secondaryButton} onPress={() => query.refetch()}>
@@ -104,14 +106,14 @@ export default function PersonalityMatchingConsentCard() {
                   : 'هنوز هیچ منبع شخصیت‌شناسی با اعتبارسنجی مستقل سطح C برای Matching واجد شرایط نیست. سایر معیارهای پیشنهاد بدون شخصیت‌شناسی فعال‌اند.'}
           </GlobalText>
 
-          <TouchableOpacity
+          <AppActionButton
             style={[styles.actionButton, {backgroundColor: enabled ? theme.colors.border : theme.colors.primary}]}
-            disabled={mutation.isPending || (!enabled && eligibleSources.length === 0)}
-            onPress={enabled ? revoke : grant}>
-            {mutation.isPending ? <ActivityIndicator color="#fff" /> : (
-              <GlobalText style={styles.buttonText}>{enabled ? 'لغو رضایت Matching' : 'رضایت برای استفاده در Matching'}</GlobalText>
-            )}
-          </TouchableOpacity>
+            loading={mutation.isPending}
+            disabled={!enabled && eligibleSources.length === 0}
+            onPress={enabled ? revoke : grant}
+            accessibilityLabel="تغییر رضایت Matching">
+            <GlobalText style={styles.buttonText}>{enabled ? 'لغو رضایت Matching' : 'رضایت برای استفاده در Matching'}</GlobalText>
+          </AppActionButton>
           {mutation.isError ? <GlobalText style={styles.error}>ذخیره وضعیت انجام نشد. دوباره تلاش کنید.</GlobalText> : null}
         </>
       )}

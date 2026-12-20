@@ -11,11 +11,13 @@ import {
   useConversations,
   useStartConversation,
 } from '../../api/mutations/assistant/aiAssistantHooks';
+import AppActionButton from '../../components/AppActionButton';
+import AppLoading from '../../components/AppLoading';
 
 const AiAssistantMain = () => {
   const {theme} = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {data: conversations, isLoading, refetch} = useConversations();
+  const {data: conversations, isLoading, isRefetching, refetch} = useConversations();
   const startMutation = useStartConversation();
 
   const handleStartNew = () => {
@@ -40,12 +42,14 @@ const AiAssistantMain = () => {
     <MainLayout>
       <SectionWithLine text="دستیار هوشمند" />
       <View style={styles.buttonRow}>
-        <TouchableOpacity
+        <AppActionButton
           style={[styles.newBtn, {backgroundColor: theme.colors.primary}]}
           onPress={handleStartNew}
-          disabled={startMutation.isPending}>
+          loading={startMutation.isPending}
+          accessibilityLabel="شروع گفتگوی جدید"
+          indicatorColor="#fff">
           <GlobalText style={{color: '#fff'}}>+ گفتگوی جدید</GlobalText>
-        </TouchableOpacity>
+        </AppActionButton>
         <TouchableOpacity
           style={[styles.adviceBtn, {backgroundColor: theme.colors.secondary}]}
           onPress={() => navigation.navigate('AiAdvice')}>
@@ -58,10 +62,14 @@ const AiAssistantMain = () => {
         keyExtractor={item => item.id.toString()}
         renderItem={renderItem}
         contentContainerStyle={{padding: 16}}
-        refreshing={isLoading}
+        refreshing={isRefetching}
         onRefresh={refetch}
         ListEmptyComponent={
-          <GlobalText style={styles.empty}>هنوز گفتگویی شروع نشده</GlobalText>
+          isLoading ? (
+            <AppLoading style={{padding: 24}} />
+          ) : (
+            <GlobalText style={styles.empty}>هنوز گفتگویی شروع نشده</GlobalText>
+          )
         }
       />
     </MainLayout>
