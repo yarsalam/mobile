@@ -7,9 +7,6 @@ import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
 import {useAdvice} from '../../api/mutations/assistant/aiAssistantHooks';
 import FeedbackWidget from '../../components/user/FeedbackWidget';
-// Text-derived OCEAN is explicitly consent-gated and never used as a Matching signal.
-import TextPersonalityAnalysisCard from '../../components/personality/TextPersonalityAnalysisCard';
-import PersonalityCombinedEstimateCard from '../../components/personality/PersonalityCombinedEstimateCard';
 
 
 const AiAdvice = () => {
@@ -24,8 +21,6 @@ const AiAdvice = () => {
       <ScrollView contentContainerStyle={{padding: 16}}>
         <SectionWithLine text="مشاوره هوشمند" />
         <FeedbackWidget feature="assistant" context="guidance_123" />
-        <TextPersonalityAnalysisCard />
-        <PersonalityCombinedEstimateCard />
         {/* خلاصه */}
         <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
           <GlobalText style={styles.sectionTitle}>خلاصه وضعیت</GlobalText>
@@ -59,6 +54,48 @@ const AiAdvice = () => {
                 اقدام: {advice.nextGuidance.action.target}
               </GlobalText>
             )}
+          </View>
+        )}
+
+        {/* داده‌های شخصیت فقط با رضایت مستقل همان منبع در راهنمایی شخصی کاربر نمایش داده می‌شوند. */}
+        {advice?.personalityGuidance?.enabled && (
+          <View style={[styles.card, {backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border}]}>
+            <GlobalText style={styles.sectionTitle}>شخصیت‌شناسی در راهنمایی دستیار</GlobalText>
+            <GlobalText>
+              منابع زیر با رضایت فعال شما برای شخصی‌سازی راهنمایی خودتان در نظر گرفته شده‌اند:
+            </GlobalText>
+            {advice.personalityGuidance.sources.map((source: any) => (
+              <View key={source.source} style={styles.step}>
+                <GlobalText style={{fontWeight: 'bold'}}>
+                  {source.source === 'bfi-29-fa'
+                    ? 'پرسش‌نامه BFI-29'
+                    : 'تحلیل نوشته‌های خودتان (OCEAN)'}
+                </GlobalText>
+                {source.assessed && source.scores ? (
+                  Object.entries(source.scores).map(([axis, score]) => (
+                    <GlobalText key={axis}>
+                      {({
+                        openness: 'گشودگی به تجربه',
+                        conscientiousness: 'وظیفه‌شناسی',
+                        extraversion: 'برون‌گرایی',
+                        agreeableness: 'توافق‌پذیری',
+                        neuroticism: 'روان‌رنجورخویی',
+                      } as Record<string, string>)[axis] ?? axis}: {Number(score).toFixed(2)} از {source.scale.maximum}
+                    </GlobalText>
+                  ))
+                ) : (
+                  <GlobalText>رضایت فعال است؛ برای اثرگذاری در راهنمایی، ارزیابی این منبع را تکمیل کنید.</GlobalText>
+                )}
+                <GlobalText style={styles.stepImpact}>
+                  {source.source === 'bfi-29-fa'
+                    ? 'نتیجه کمکی و اعتبارسنجی‌نشده است.'
+                    : 'برآورد متنی کالیبره‌نشده است.'}
+                </GlobalText>
+              </View>
+            ))}
+            <GlobalText style={styles.stepImpact}>
+              این نمایش فقط برای راهنمایی خود شماست و به‌تنهایی رضایت استفاده در Matching را فعال نمی‌کند.
+            </GlobalText>
           </View>
         )}
 

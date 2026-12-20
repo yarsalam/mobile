@@ -23,6 +23,7 @@ export type RootStackParamList = {
   Transactions: undefined;
   Basket: undefined;
   Settings: undefined;
+  Personality: undefined;
   DisplaySettings: undefined;
   Chat: {userId: number; nickname: string};
   SupportList: undefined;

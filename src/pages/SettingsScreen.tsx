@@ -6,8 +6,6 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types/rootStackParamList';
 import { useTheme } from '../context/MainContext';
-import PersonalityMatchingConsentCard from '../components/personality/PersonalityMatchingConsentCard';
-import Bfi29QuestionnaireCard from '../components/personality/Bfi29QuestionnaireCard';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -19,8 +17,6 @@ const SettingsScreen: React.FC = () => {
     <MainLayout>
       <SectionWithLine text="تنظیمات" />
       <View style={styles.container}>
-        <Bfi29QuestionnaireCard />
-        <PersonalityMatchingConsentCard />
         <TouchableOpacity
           style={[styles.option, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
           onPress={() => navigation.navigate('DisplaySettings')}

@@ -1,0 +1,38 @@
+import {buildSuggestionReason} from './suggestionReason';
+
+describe('buildSuggestionReason', () => {
+  it('explains personality use only when the backend confirms both sides were eligible', () => {
+    const reason = buildSuggestionReason({
+      mutualPreferenceIncluded: true,
+      profileIncluded: true,
+      personalityIncluded: true,
+      semanticIncluded: false,
+    });
+
+    expect(reason.detailsAvailable).toBe(true);
+    expect(reason.criteria).toEqual([
+      'تناسب ترجیحات دوطرفه',
+      'اطلاعات و ویژگی‌های ثبت‌شده در پروفایل',
+    ]);
+    expect(reason.personality).toContain('هر دو نفر رضایت مستقل Matching');
+  });
+
+  it('clearly says personality was omitted when either side was not eligible', () => {
+    const reason = buildSuggestionReason({
+      mutualPreferenceIncluded: true,
+      personalityIncluded: false,
+      behaviorIncluded: true,
+    });
+
+    expect(reason.personality).toContain('شخصیت‌شناسی در این پیشنهاد استفاده نشده');
+    expect(reason.personality).toContain('بدون جریمه');
+    expect(reason.criteria).toContain('الگوهای تعامل قابل استفاده');
+  });
+
+  it('does not infer personality eligibility when score details are absent', () => {
+    const reason = buildSuggestionReason(undefined);
+
+    expect(reason.detailsAvailable).toBe(false);
+    expect(reason.personality).toContain('مشخص نیست');
+  });
+});

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   FlatList,
@@ -21,6 +21,7 @@ import {useSuperLikeMutation} from '../../api/intractions/mutations/useSuperLike
 import {usePassMutation} from '../../api/intractions/mutations/usePassMutation';
 import {useQueryClient} from '@tanstack/react-query';
 import EmptyState from '../EmptyState';
+import {buildSuggestionReason} from '../../utils/suggestionReason';
 
 interface Suggestion {
   id: number;
@@ -29,11 +30,23 @@ interface Suggestion {
   avatar: string | null;
   city?: string;
   gender?: string;
+  scoreComponents?: {
+    mutualPreferenceIncluded?: boolean;
+    profileIncluded?: boolean;
+    semanticIncluded?: boolean;
+    personalityIncluded?: boolean;
+    behaviorIncluded?: boolean;
+    geoIncluded?: boolean;
+    trustIncluded?: boolean;
+    probabilityIncluded?: boolean;
+    phaseIncluded?: boolean;
+  };
 }
 
 const SuggestionsList: React.FC = () => {
   const {theme} = useTheme();
   const styles = getStyles(theme);
+  const [expandedReasonId, setExpandedReasonId] = useState<number | null>(null);
   const {user} = useAuth();
   const userId = user?.id;
 
@@ -92,6 +105,37 @@ const SuggestionsList: React.FC = () => {
           {ageText}
         </GlobalText>
         {item.city && <GlobalText style={styles.city}>{item.city}</GlobalText>}
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={styles.reasonButton}
+          onPress={() => setExpandedReasonId(current => current === item.id ? null : item.id)}>
+          <GlobalText style={styles.reasonButtonText}>
+            {expandedReasonId === item.id ? 'بستن توضیح' : 'چرا این کاربر را به شما نشان دادیم؟'}
+          </GlobalText>
+        </TouchableOpacity>
+        {expandedReasonId === item.id ? (
+          <View style={styles.reasonPanel}>
+            {(() => {
+              const reason = buildSuggestionReason(item.scoreComponents);
+              return (
+                <>
+                  {reason.criteria.map((criterion: string) => (
+                    <GlobalText key={criterion} style={styles.reasonText}>• {criterion}</GlobalText>
+                  ))}
+                  {reason.criteria.length === 0 ? (
+                    <GlobalText style={styles.reasonText}>
+                      {reason.detailsAvailable
+                        ? 'در این نوبت معیارهای تکمیلی قابل استفاده‌ای برای نمایش جزئیات ثبت نشده است.'
+                        : 'جزئیات معیارهای امتیازدهی از نسخه فعلی سرویس دریافت نشد.'}
+                    </GlobalText>
+                  ) : null}
+                  <GlobalText style={styles.reasonPersonality}>{reason.personality}</GlobalText>
+                </>
+              );
+            })()}
+          </View>
+        ) : null}
 
         <View style={styles.actions}>
           <TouchableOpacity
@@ -189,6 +233,43 @@ const getStyles = (theme: any) =>
       fontSize: 12,
       color: theme.colors.text,
       marginBottom: 10,
+    },
+    reasonButton: {
+      alignSelf: 'stretch',
+      marginTop: 6,
+      marginBottom: 8,
+      paddingVertical: 7,
+      paddingHorizontal: 5,
+      borderRadius: 7,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+    },
+    reasonButtonText: {
+      color: theme.colors.primary,
+      fontSize: 11,
+      fontWeight: '700',
+      textAlign: 'center',
+    },
+    reasonPanel: {
+      alignSelf: 'stretch',
+      padding: 8,
+      marginBottom: 8,
+      borderRadius: 7,
+      backgroundColor: theme.colors.background,
+    },
+    reasonText: {
+      color: theme.colors.text,
+      fontSize: 11,
+      lineHeight: 18,
+      textAlign: 'right',
+    },
+    reasonPersonality: {
+      color: theme.colors.text,
+      fontSize: 11,
+      lineHeight: 18,
+      textAlign: 'right',
+      fontWeight: '600',
+      marginTop: 6,
     },
     actions: {
       flexDirection: 'row',
