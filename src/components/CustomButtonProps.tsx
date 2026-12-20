@@ -1,9 +1,10 @@
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   TouchableOpacity,
   StyleSheet,
   View,
-  ActivityIndicator,
+  Animated,
+  Easing,
   StyleProp,
   ViewStyle,
   TextStyle,
@@ -18,9 +19,38 @@ interface CustomButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   gradient?: boolean;
-  loading?: boolean; // ← جدید
+  loading?: boolean;
   disabled?: boolean;
 }
+
+const ButtonLoader: React.FC = () => {
+  const rotation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(rotation, {
+        toValue: 1,
+        duration: 850,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [rotation]);
+
+  const rotate = rotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
+  return (
+    <Animated.View
+      accessibilityLabel="در حال بارگذاری"
+      style={[styles.loader, {transform: [{rotate}]}]}
+    />
+  );
+};
 
 const CustomButton: React.FC<CustomButtonProps> = ({
   label,
@@ -32,63 +62,82 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   disabled = false,
 }) => {
   const {theme} = useTheme();
-  const styles = getStyles(theme);
-
-  const content = loading ? (
-    <ActivityIndicator size="small" color="#fff" />
-  ) : (
-    <GlobalText
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      style={[styles.buttonText, textStyle]}>
-      {label}
-    </GlobalText>
-  );
 
   return (
     <TouchableOpacity
       onPress={loading || disabled ? undefined : onPress}
-      activeOpacity={0.8}
-      style={[styles.confirmButton, style]}
-      disabled={loading || disabled}>
+      activeOpacity={0.82}
+      style={[
+        styles.confirmButton,
+        style,
+        (loading || disabled) && styles.disabledButton,
+      ]}
+      disabled={loading || disabled}
+      accessibilityRole="button"
+      accessibilityState={{disabled: loading || disabled, busy: loading}}>
       {gradient && (
         <LinearGradient
-          colors={['rgba(255,255,255,0.3)', 'transparent', 'rgba(0,0,0,0.13)']}
+          colors={['rgba(255,255,255,0.28)', 'transparent', 'rgba(0,0,0,0.14)']}
           start={{x: 0, y: 0}}
           end={{x: 0, y: 1}}
           style={StyleSheet.absoluteFill}
         />
       )}
-
-      <View style={styles.center}>{content}</View>
+      <GlobalText
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[styles.buttonText, textStyle]}>
+        {label}
+      </GlobalText>
+      {loading && (
+        <View pointerEvents="none" style={styles.loaderPosition}>
+          <ButtonLoader />
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
 
-const getStyles = (theme: any) =>
-  StyleSheet.create({
-    confirmButton: {
-      backgroundColor: '#ff5bfa',
-      padding: 13,
-      borderRadius: 5,
-      alignItems: 'center',
-      width: '100%',
-      borderWidth: 0.4,
-      borderColor: '#c3c5c3ff',
-      overflow: 'hidden',
-      justifyContent: 'center',
-      // minWidth: 48,
-    },
-    center: {
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    buttonText: {
-      fontFamily: theme.fonts.primary,
-      fontSize: 15,
-      color: '#ffffff',
-      fontWeight: 'bold',
-    },
-  });
+const styles = StyleSheet.create({
+  confirmButton: {
+    backgroundColor: '#ff5bfa',
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    minHeight: 48,
+    borderWidth: 0.4,
+    borderColor: '#c3c5c3ff',
+    overflow: 'hidden',
+  },
+  disabledButton: {
+    opacity: 0.78,
+  },
+  buttonText: {
+    fontSize: 15,
+    color: '#ffffff',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  loaderPosition: {
+    position: 'absolute',
+    right: 15,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loader: {
+    width: 17,
+    height: 17,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.28)',
+    borderTopColor: '#ffffff',
+    borderRightColor: '#ffffff',
+  },
+});
 
 export default CustomButton;

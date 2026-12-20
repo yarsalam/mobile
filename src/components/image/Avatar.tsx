@@ -9,7 +9,7 @@ const Avatar = ({
   userGender,
 }: {
   imageUrl?: string | null;
-  userGender?: 'male' | 'female';
+  userGender?: string;
 }) => {
   const source = getUserAvatarSource({
     avatarUrl: imageUrl,

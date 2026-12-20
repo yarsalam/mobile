@@ -11,5 +11,12 @@ export const getFullImageUrl = (relativeUrl?: string) => {
 export const getUserAvatarSource = (userOrOptions: { avatarUrl?: string | null; gender?: string }) => {
   const { avatarUrl, gender } = userOrOptions;
   if (avatarUrl) return { uri: getFullImageUrl(avatarUrl) };
-  return gender === 'women' ? femaleAvatar : maleAvatar;
+
+  const normalizedGender = gender?.trim().toLowerCase();
+  const isFemale = ['women', 'woman', 'female'].includes(normalizedGender || '');
+
+  return isFemale ? femaleAvatar : maleAvatar;
 };
+
+export const isDefaultAvatarSource = (source: unknown): boolean =>
+  source === maleAvatar || source === femaleAvatar;

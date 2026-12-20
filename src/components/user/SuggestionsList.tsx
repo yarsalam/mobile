@@ -41,6 +41,7 @@ const SuggestionsList: React.FC = () => {
   const {
     data: suggestions = [],
     isLoading,
+    isFetching,
     isError,
     refetch,
   } = useSuggestionsList(userId, 10);
@@ -83,7 +84,7 @@ const SuggestionsList: React.FC = () => {
     return (
       <TouchableOpacity
         activeOpacity={0.8}
-        onPress={() => navigation.navigate('UserProfile', {user: item})}
+        onPress={() => navigation.navigate('UserProfile', {user: item.id})}
         style={styles.card}>
         <AuthorizedImage source={avatarSource} style={styles.avatar} />
         <GlobalText style={styles.name}>

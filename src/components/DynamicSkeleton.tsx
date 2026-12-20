@@ -11,246 +11,176 @@ type SkeletonType =
 
 interface DynamicSkeletonProps {
   type: SkeletonType;
-  count?: number; // تعداد آیتم‌های اسکلتون
+  count?: number;
 }
-const {width: SCREEN_WIDTH} = Dimensions.get('window');
-const AVATAR_SIZE = SCREEN_WIDTH * 0.32; // ۳۲٪ عرض صفحه
 
-const DynamicSkeleton: React.FC<DynamicSkeletonProps> = ({type, count = 1}) => {
-  const shimmerAnim = useRef(new Animated.Value(0)).current;
-  const {theme} = useTheme();
-  const styles = getStyles(theme);
+const {width: SCREEN_WIDTH} = Dimensions.get('window');
+const AVATAR_SIZE = Math.min(SCREEN_WIDTH * 0.32, 132);
+
+const ShimmerBlock: React.FC<{
+  style?: any;
+  color: string;
+}> = ({style, color}) => {
+  const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(shimmerAnim, {
-          toValue: 1,
-          duration: 1200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(shimmerAnim, {
-          toValue: 0,
-          duration: 1200,
-          useNativeDriver: true,
-        }),
-      ]),
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 1350,
+        useNativeDriver: true,
+      }),
     );
     animation.start();
     return () => animation.stop();
-  }, [shimmerAnim]);
+  }, [progress]);
 
-  const shimmerTranslateX = shimmerAnim.interpolate({
+  const translateX = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [-300, 300],
+    outputRange: [-220, 220],
   });
 
-  const shimmerStyle = {
-    position: 'absolute' as const,
-    top: 0,
-    left: 0,
-    bottom: 0,
-    width: 300,
-    backgroundColor: theme.colors.optionBackground,
-    opacity: 0.3,
-    transform: [{translateX: shimmerTranslateX}],
-  };
-
-  const renderFeedSkeleton = () => (
-    <View style={styles.feedCard}>
-      <View
+  return (
+    <View
+      accessible={false}
+      style={[style, {backgroundColor: color, overflow: 'hidden'}]}>
+      <Animated.View
         style={[
-          styles.imagePlaceholder,
-          {backgroundColor: theme.colors.border},
-        ]}>
-        <Animated.View style={shimmerStyle} />
-      </View>
-      <View style={styles.feedInfo}>
-        <View
-          style={[
-            styles.textLine,
-            {width: '60%', backgroundColor: theme.colors.border},
-          ]}>
-          <Animated.View style={shimmerStyle} />
-        </View>
-        <View
-          style={[
-            styles.textLine,
-            {width: '40%', marginTop: 8, backgroundColor: theme.colors.border},
-          ]}>
-          <Animated.View style={shimmerStyle} />
-        </View>
-      </View>
-    </View>
-  );
-
-  const renderSuggestionSkeleton = () => (
-    <View style={styles.suggestionCard}>
-      <View style={[styles.suggImage, {backgroundColor: theme.colors.border}]}>
-        <Animated.View style={shimmerStyle} />
-      </View>
-      <View
-        style={[
-          styles.textLine,
-          {width: '80%', marginTop: 8, backgroundColor: theme.colors.border},
-        ]}>
-        <Animated.View style={shimmerStyle} />
-      </View>
-    </View>
-  );
-
-  const renderVisitorSkeleton = () => (
-    <View style={styles.visitorRow}>
-      <View
-        style={[styles.visitorAvatar, {backgroundColor: theme.colors.border}]}>
-        <Animated.View style={shimmerStyle} />
-      </View>
-      <View style={{flex: 1, marginLeft: 10}}>
-        <View
-          style={[
-            styles.textLine,
-            {width: '50%', backgroundColor: theme.colors.border},
-          ]}>
-          <Animated.View style={shimmerStyle} />
-        </View>
-        <View
-          style={[
-            styles.textLine,
-            {width: '30%', marginTop: 6, backgroundColor: theme.colors.border},
-          ]}>
-          <Animated.View style={shimmerStyle} />
-        </View>
-      </View>
-    </View>
-  );
-
-  const renderNewUserSkeleton = () => (
-    <View style={styles.newUserCircle}>
-      <View style={[styles.circle, {backgroundColor: theme.colors.border}]}>
-        <Animated.View style={shimmerStyle} />
-      </View>
-      <View
-        style={[
-          styles.textLine,
+          StyleSheet.absoluteFill,
           {
-            width: 50,
-            marginTop: 6,
-            alignSelf: 'center',
-            backgroundColor: theme.colors.border,
+            width: '48%',
+            backgroundColor: 'rgba(255,255,255,0.42)',
+            transform: [{translateX}],
           },
-        ]}>
-        <Animated.View style={shimmerStyle} />
-      </View>
+        ]}
+      />
     </View>
   );
+};
 
-  const renderProfileSkeleton = () => (
-    <View style={styles.profileContainer}>
-      {/* آواتار گرد بزرگ */}
-      <View style={styles.profileAvatar}>
-        <View
-          style={[styles.avatarCircle, {backgroundColor: theme.colors.border}]}>
-          <Animated.View style={shimmerStyle} />
-        </View>
-      </View>
+const DynamicSkeleton: React.FC<DynamicSkeletonProps> = ({
+  type,
+  count = 1,
+}) => {
+  const {theme} = useTheme();
+  const styles = getStyles(theme);
+  const base = theme.colors.border || '#dedede';
 
-      {/* دکمه‌های اکشن (۴ دکمه) */}
-      <View style={styles.profileActions}>
-        {[...Array(4)].map((_, i) => (
-          <View key={i} style={styles.actionButton}>
-            <Animated.View style={[styles.square, shimmerStyle]} />
+  const line = (width: any, height = 12, extra: any = {}) => (
+    <ShimmerBlock
+      color={base}
+      style={[styles.line, {width, height}, extra]}
+    />
+  );
+
+  const renderFeed = () => (
+    <View style={styles.feedCard}>
+      <ShimmerBlock color={base} style={styles.feedImage} />
+      <View style={styles.feedBody}>
+        <View style={styles.feedHeading}>
+          <ShimmerBlock color={base} style={styles.smallAvatar} />
+          <View style={styles.flex}>
+            {line('48%', 13)}
+            {line('30%', 9, {marginTop: 7})}
           </View>
-        ))}
-      </View>
-
-      {/* نام کاربری */}
-      <View style={styles.profileName}>
-        <View
-          style={[
-            styles.textLine,
-            {width: '40%', backgroundColor: theme.colors.border},
-          ]}>
-          <Animated.View style={shimmerStyle} />
+          <ShimmerBlock color={base} style={styles.moreIcon} />
         </View>
-      </View>
-
-      {/* لیست اطلاعات (شهر، استان، وضعیت تاهل، ...) - ۹ آیتم */}
-      <View style={styles.profileInfoList}>
-        {[...Array(6)].map((_, i) => (
-          <View key={i} style={styles.infoRow}>
-            <View
-              style={[
-                styles.textLine,
-                {width: '30%', backgroundColor: theme.colors.border},
-              ]}>
-              <Animated.View style={shimmerStyle} />
-            </View>
-            <View
-              style={[
-                styles.textLine,
-                {width: '50%', backgroundColor: theme.colors.border},
-              ]}>
-              <Animated.View style={shimmerStyle} />
-            </View>
-          </View>
-        ))}
-      </View>
-
-      {/* بخش درباره من */}
-      <View style={styles.aboutSection}>
-        <View
-          style={[
-            styles.textLine,
-            {width: '40%', backgroundColor: theme.colors.border},
-          ]}>
-          <Animated.View style={shimmerStyle} />
-        </View>
-        <View style={styles.aboutText}>
-          {[...Array(3)].map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.textLine,
-                {
-                  width: '90%',
-                  marginBottom: 8,
-                  backgroundColor: theme.colors.border,
-                },
-              ]}>
-              <Animated.View style={shimmerStyle} />
-            </View>
+        {line('82%', 12, {marginTop: 17})}
+        {line('58%', 10, {marginTop: 9})}
+        <View style={styles.feedActions}>
+          {[1, 2, 3].map(i => (
+            <ShimmerBlock key={i} color={base} style={styles.actionIcon} />
           ))}
         </View>
       </View>
     </View>
   );
 
+  const renderSuggestion = () => (
+    <View style={styles.suggestionCard}>
+      <ShimmerBlock color={base} style={styles.suggestionImage} />
+      {line('76%', 11, {marginTop: 11})}
+      {line('48%', 9, {marginTop: 7})}
+      <ShimmerBlock color={base} style={styles.suggestionAction} />
+    </View>
+  );
+
+  const renderVisitor = () => (
+    <View style={styles.visitorRow}>
+      <ShimmerBlock color={base} style={styles.visitorAvatar} />
+      <View style={styles.flex}>
+        {line('48%', 12)}
+        {line('32%', 9, {marginTop: 8})}
+      </View>
+      <ShimmerBlock color={base} style={styles.visitorAction} />
+    </View>
+  );
+
+  const renderNewUser = () => (
+    <View style={styles.newUser}>
+      <View style={styles.storyRing}>
+        <ShimmerBlock color={base} style={styles.storyAvatar} />
+      </View>
+      {line(52, 9, {marginTop: 8})}
+    </View>
+  );
+
+  const renderProfile = () => (
+    <View style={styles.profile}>
+      <View style={styles.profileTop}>
+        <ShimmerBlock color={base} style={styles.profileAvatar} />
+        <View style={styles.profileStats}>
+          {[1, 2, 3].map(i => (
+            <View key={i} style={styles.stat}>
+              {line(28, 14)}
+              {line(42, 8, {marginTop: 7})}
+            </View>
+          ))}
+        </View>
+      </View>
+      {line('42%', 13, {alignSelf: 'flex-start', marginTop: 18})}
+      {line('75%', 10, {alignSelf: 'flex-start', marginTop: 9})}
+      <View style={styles.profileButtons}>
+        <ShimmerBlock color={base} style={styles.profileButton} />
+        <ShimmerBlock color={base} style={styles.profileButton} />
+      </View>
+      <View style={styles.profileInfo}>
+        {[1, 2, 3, 4, 5, 6].map(i => (
+          <View key={i} style={styles.infoRow}>
+            {line('28%', 10)}
+            {line('46%', 10)}
+          </View>
+        ))}
+      </View>
+      {line('35%', 12, {alignSelf: 'flex-start', marginTop: 20})}
+      {line('94%', 10, {marginTop: 10})}
+      {line('80%', 10, {marginTop: 8})}
+    </View>
+  );
+
   const renderContent = () => {
     switch (type) {
-      case 'feed':
-        return renderFeedSkeleton();
-      case 'suggestions':
-        return renderSuggestionSkeleton();
-      case 'visitors':
-        return renderVisitorSkeleton();
-      case 'newUsers':
-        return renderNewUserSkeleton();
-      case 'profile':
-        return renderProfileSkeleton();
-      default:
-        return null;
+      case 'feed': return renderFeed();
+      case 'suggestions': return renderSuggestion();
+      case 'visitors': return renderVisitor();
+      case 'newUsers': return renderNewUser();
+      case 'profile': return renderProfile();
+      default: return null;
     }
   };
 
   return (
     <View
+      accessibilityLabel="در حال بارگذاری محتوا"
       style={[
         styles.container,
         type === 'suggestions' && styles.suggestionsRow,
         type === 'newUsers' && styles.newUsersRow,
       ]}>
       {Array.from({length: count}).map((_, i) => (
-        <View key={i} style={type === 'feed' ? {marginRight: 10} : {margin: 5}}>
+        <View
+          key={`${type}-${i}`}
+          style={type === 'feed' ? styles.feedItem : styles.item}>
           {renderContent()}
         </View>
       ))}
@@ -258,138 +188,190 @@ const DynamicSkeleton: React.FC<DynamicSkeletonProps> = ({type, count = 1}) => {
   );
 };
 
-const getStyles = (theme: any) =>
-  StyleSheet.create({
-    container: {
-      overflow: 'hidden',
-    },
-    feedCard: {
-      width: 285,
-      height: 500,
-      borderRadius: 15,
-      backgroundColor: theme.colors.card,
-      overflow: 'hidden',
-    },
-    imagePlaceholder: {
-      width: 285,
-      height: 250,
-      borderTopLeftRadius: 15,
-      borderTopRightRadius: 15,
-      overflow: 'hidden',
-    },
-    feedInfo: {
-      padding: 15,
-    },
-    textLine: {
-      height: 14,
-      borderRadius: 7,
-      overflow: 'hidden',
-    },
-    suggestionCard: {
-      width: 130,
-      height: 170,
-      borderRadius: 15,
-      backgroundColor: theme.colors.card,
-      alignItems: 'center',
-      padding: 12,
-      overflow: 'hidden',
-    },
-    suggImage: {
-      width: 70,
-      height: 70,
-      borderRadius: 35,
-      marginBottom: 8,
-      overflow: 'hidden',
-    },
-    visitorRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      padding: 12,
-      marginVertical: 6,
-      borderRadius: 12,
-      backgroundColor: theme.colors.card,
-      overflow: 'hidden',
-    },
-    visitorAvatar: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      overflow: 'hidden',
-    },
-    newUserCircle: {
-      alignItems: 'center',
-      marginRight: 14,
-      overflow: 'hidden',
-    },
-    circle: {
-      width: 68,
-      height: 68,
-      borderRadius: 34,
-      overflow: 'hidden',
-    },
-    suggestionsRow: {
-      flexDirection: 'row',
-      justifyContent: 'center',
-    },
-    newUsersRow: {
-      flexDirection: 'row',
-    },
-    profileContainer: {
-      flex: 1,
-      alignItems: 'center',
-      paddingHorizontal: 20,
-    },
-    profileAvatar: {
-      alignItems: 'center',
-      marginTop: 20,
-      marginBottom: 10,
-    },
-    avatarCircle: {
-      width: AVATAR_SIZE,
-      height: AVATAR_SIZE,
-      borderRadius: AVATAR_SIZE / 2,
-      overflow: 'hidden',
-    },
-    profileActions: {
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-      width: '100%',
-      marginVertical: 20,
-    },
-    actionButton: {
-      width: 45,
-      height: 45,
-      borderRadius: 30,
-      overflow: 'hidden',
-    },
-    square: {
-      width: '100%',
-      height: '100%',
-    },
-    profileName: {
-      alignItems: 'center',
-      marginBottom: 20,
-    },
-    profileInfoList: {
-      width: '100%',
-      marginTop: 10,
-    },
-    infoRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingVertical: 8,
-      borderBottomWidth: 0.5,
-      borderBottomColor: theme.colors.border,
-    },
-    aboutSection: {
-      width: '100%',
-      marginTop: 20,
-      alignItems: 'flex-start',
-    },
-    aboutText: {
-      marginTop: 10,
-      width: '100%',
-    },
-  });
+const getStyles = (theme: any) => StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+  flex: {
+    flex: 1,
+  },
+  item: {
+    margin: 5,
+  },
+  feedItem: {
+    width: 309,
+    alignItems: 'center',
+  },
+  line: {
+    height: 12,
+    borderRadius: 8,
+  },
+  feedCard: {
+    width: 285,
+    height: 500,
+    borderRadius: 15,
+    backgroundColor: theme.colors.card,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: 10,
+    alignItems: 'center',
+  },
+  feedImage: {
+    width: 265,
+    height: 250,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    borderColor: '#efefef',
+  },
+  feedBody: {
+    width: '100%',
+    paddingTop: 10,
+    alignItems: 'flex-end',
+  },
+  feedHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  smallAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+  moreIcon: {
+    width: 22,
+    height: 7,
+    borderRadius: 5,
+  },
+  feedActions: {
+    position: 'absolute',
+    bottom: 18,
+    left: 10,
+    right: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 0,
+  },
+  actionIcon: {
+    width: 23,
+    height: 23,
+    borderRadius: 12,
+  },
+  suggestionCard: {
+    width: 138,
+    minHeight: 190,
+    borderRadius: 17,
+    backgroundColor: theme.colors.card,
+    padding: 11,
+    alignItems: 'center',
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
+  },
+  suggestionImage: {
+    width: 94,
+    height: 94,
+    borderRadius: 47,
+  },
+  suggestionAction: {
+    width: '82%',
+    height: 25,
+    borderRadius: 8,
+    marginTop: 13,
+  },
+  visitorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 13,
+    marginVertical: 5,
+    borderRadius: 15,
+    backgroundColor: theme.colors.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
+  },
+  visitorAvatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+  },
+  visitorAction: {
+    width: 48,
+    height: 25,
+    borderRadius: 8,
+  },
+  newUsersRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  newUser: {
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  storyRing: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 3,
+    borderColor: theme.colors.border,
+    padding: 3,
+  },
+  storyAvatar: {
+    flex: 1,
+    borderRadius: 35,
+  },
+  suggestionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  profile: {
+    width: '100%',
+    paddingHorizontal: 17,
+    paddingTop: 15,
+  },
+  profileTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 24,
+  },
+  profileAvatar: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+  },
+  profileStats: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  stat: {
+    alignItems: 'center',
+  },
+  profileButtons: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 17,
+  },
+  profileButton: {
+    flex: 1,
+    height: 34,
+    borderRadius: 9,
+  },
+  profileInfo: {
+    marginTop: 22,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: theme.colors.card,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.border,
+  },
+});
 
 export default DynamicSkeleton;

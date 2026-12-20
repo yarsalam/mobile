@@ -27,6 +27,7 @@ const FeedSlider = () => {
   const {
     feed,
     isLoading,
+    isRefreshing,
     error,
     refreshFeed,
     handleLike,

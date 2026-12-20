@@ -224,6 +224,7 @@ export default function ProductCard({
         }
         onPress={handleBuy}
         gradient
+        loading={buyMutation.isPending || quotePending}
         disabled={!selected || buyMutation.isPending || quotePending || quoteUnavailable || (selectedManualTarget && !manualQuote)}
       />
 
