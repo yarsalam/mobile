@@ -93,6 +93,9 @@ const AiAdvice = () => {
                 </GlobalText>
               </View>
             ))}
+            {advice.personalityGuidance.note ? (
+              <GlobalText style={styles.stepImpact}>{advice.personalityGuidance.note}</GlobalText>
+            ) : null}
             <GlobalText style={styles.stepImpact}>
               این نمایش فقط برای راهنمایی خود شماست و به‌تنهایی رضایت استفاده در Matching را فعال نمی‌کند.
             </GlobalText>
