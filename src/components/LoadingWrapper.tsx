@@ -3,6 +3,8 @@ import DynamicSkeleton from './DynamicSkeleton';
 
 interface LoadingWrapperProps {
   isLoading: boolean;
+  /** A refetch with no cached data still needs a loading placeholder. */
+  isRefreshing?: boolean;
   hasData: boolean;
   skeletonType: 'feed' | 'suggestions' | 'visitors' | 'newUsers';
   skeletonCount?: number;
@@ -15,6 +17,7 @@ interface LoadingWrapperProps {
 
 const LoadingWrapper: React.FC<LoadingWrapperProps> = ({
   isLoading,
+  isRefreshing = false,
   hasData,
   skeletonType,
   skeletonCount = 1,
@@ -23,7 +26,7 @@ const LoadingWrapper: React.FC<LoadingWrapperProps> = ({
   emptyComponent,
 }) => {
   // در حال بارگذاری و هنوز داده‌ای نیست → اسکلتون
-  if (isLoading && !hasData) {
+  if ((isLoading || isRefreshing) && !hasData) {
     return <DynamicSkeleton type={skeletonType} count={skeletonCount} />;
   }
 

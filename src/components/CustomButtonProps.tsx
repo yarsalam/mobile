@@ -83,17 +83,23 @@ const CustomButton: React.FC<CustomButtonProps> = ({
           style={StyleSheet.absoluteFill}
         />
       )}
-      <GlobalText
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        style={[styles.buttonText, textStyle]}>
-        {label}
-      </GlobalText>
-      {loading && (
-        <View pointerEvents="none" style={styles.loaderPosition}>
-          <ButtonLoader />
-        </View>
-      )}
+      <View style={styles.buttonContent}>
+        <GlobalText
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[styles.buttonText, textStyle]}>
+          {label}
+        </GlobalText>
+        {loading && (
+          <View
+            pointerEvents="none"
+            style={styles.loaderInline}
+            accessibilityRole="progressbar"
+            accessibilityLabel="در حال بارگذاری">
+            <ButtonLoader />
+          </View>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -121,11 +127,14 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
-  loaderPosition: {
-    position: 'absolute',
-    right: 15,
-    top: 0,
-    bottom: 0,
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    width: '100%',
+  },
+  loaderInline: {
     justifyContent: 'center',
     alignItems: 'center',
   },

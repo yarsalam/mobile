@@ -79,4 +79,34 @@ describe('LoadingWrapper request states', () => {
     expect(tree.root.findAllByType(Text).filter(node => node.props.children === 'EXISTING_DATA')).toHaveLength(1);
     expect(tree.root.findAllByType(Text).filter(node => node.props.children === 'REQUEST_ERROR')).toHaveLength(0);
   });
+  it('keeps the skeleton visible during a refresh when no cached data exists', () => {
+    const tree = render(
+      <LoadingWrapper
+        isLoading={false}
+        isRefreshing
+        hasData={false}
+        skeletonType="feed">
+        <Text>DATA</Text>
+      </LoadingWrapper>,
+    );
+
+    expect(tree.root.findByProps({testID: 'mock-skeleton'})).toBeTruthy();
+    expect(tree.root.findAllByType(Text)).toHaveLength(0);
+  });
+
+  it('keeps existing content visible during a background refresh', () => {
+    const tree = render(
+      <LoadingWrapper
+        isLoading={false}
+        isRefreshing
+        hasData
+        skeletonType="feed">
+        <Text>EXISTING_DATA</Text>
+      </LoadingWrapper>,
+    );
+
+    expect(tree.root.findAllByType(Text).some(node => node.props.children === 'EXISTING_DATA')).toBe(true);
+    expect(tree.root.findAllByProps({testID: 'mock-skeleton'})).toHaveLength(0);
+  });
+
 });

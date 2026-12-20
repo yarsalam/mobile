@@ -171,6 +171,9 @@ const DynamicSkeleton: React.FC<DynamicSkeletonProps> = ({
 
   return (
     <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityState={{busy: true}}
       accessibilityLabel="در حال بارگذاری محتوا"
       style={[
         styles.container,
