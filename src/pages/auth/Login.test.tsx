@@ -84,7 +84,7 @@ describe('Login form submission', () => {
 
     act(() => {
       tree.root.findByProps({testID: 'شماره موبایل'}).props.onChangeText('123');
-      tree.root.findAllByType(TextInput)[1].props.onChangeText('secret');
+      tree.root.findByProps({testID: 'رمز عبور'}).props.onChangeText('secret');
     });
 
     const button = tree.root.findAllByProps({accessibilityRole: 'button'}).find(
