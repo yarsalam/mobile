@@ -29,7 +29,11 @@ export function useLoginMutation() {
 
         return;
       }
-      showToast('خطا در ورود', 'error');
+      const serverMessage =
+        typeof err?.message === 'string' && err.message !== 'REQUEST_FAILED'
+          ? err.message
+          : 'ارتباط با سرور برقرار نشد. اتصال شبکه و آدرس API را بررسی کنید.';
+      showToast(serverMessage, 'error');
     },
   });
 }

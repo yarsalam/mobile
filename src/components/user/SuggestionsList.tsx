@@ -2,7 +2,6 @@ import React, {useState} from 'react';
 import {
   View,
   FlatList,
-  Image,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
@@ -21,7 +20,7 @@ import {useSuperLikeMutation} from '../../api/intractions/mutations/useSuperLike
 import {usePassMutation} from '../../api/intractions/mutations/usePassMutation';
 import {useQueryClient} from '@tanstack/react-query';
 import EmptyState from '../EmptyState';
-import {buildSuggestionReason} from '../../utils/suggestionReason';
+import SuggestionReasonModal from './SuggestionReasonModal';
 
 interface Suggestion {
   id: number;
@@ -46,7 +45,7 @@ interface Suggestion {
 const SuggestionsList: React.FC = () => {
   const {theme} = useTheme();
   const styles = getStyles(theme);
-  const [expandedReasonId, setExpandedReasonId] = useState<number | null>(null);
+  const [selectedReason, setSelectedReason] = useState<Suggestion | null>(null);
   const {user} = useAuth();
   const userId = user?.id;
 
@@ -108,34 +107,11 @@ const SuggestionsList: React.FC = () => {
 
         <TouchableOpacity
           accessibilityRole="button"
-          style={styles.reasonButton}
-          onPress={() => setExpandedReasonId(current => current === item.id ? null : item.id)}>
-          <GlobalText style={styles.reasonButtonText}>
-            {expandedReasonId === item.id ? 'بستن توضیح' : 'چرا این کاربر را به شما نشان دادیم؟'}
-          </GlobalText>
+          accessibilityLabel={`توضیح هوشمند دلیل معرفی ${item.nickname}`}
+          style={styles.reasonIconButton}
+          onPress={() => setSelectedReason(item)}>
+          <GlobalText style={styles.reasonIcon}>✨</GlobalText>
         </TouchableOpacity>
-        {expandedReasonId === item.id ? (
-          <View style={styles.reasonPanel}>
-            {(() => {
-              const reason = buildSuggestionReason(item.scoreComponents);
-              return (
-                <>
-                  {reason.criteria.map((criterion: string) => (
-                    <GlobalText key={criterion} style={styles.reasonText}>• {criterion}</GlobalText>
-                  ))}
-                  {reason.criteria.length === 0 ? (
-                    <GlobalText style={styles.reasonText}>
-                      {reason.detailsAvailable
-                        ? 'در این نوبت معیارهای تکمیلی قابل استفاده‌ای برای نمایش جزئیات ثبت نشده است.'
-                        : 'جزئیات معیارهای امتیازدهی از نسخه فعلی سرویس دریافت نشد.'}
-                    </GlobalText>
-                  ) : null}
-                  <GlobalText style={styles.reasonPersonality}>{reason.personality}</GlobalText>
-                </>
-              );
-            })()}
-          </View>
-        ) : null}
 
         <View style={styles.actions}>
           <TouchableOpacity
@@ -188,6 +164,12 @@ const SuggestionsList: React.FC = () => {
           contentContainerStyle={{paddingHorizontal: 10}}
         />
       </LoadingWrapper>
+      <SuggestionReasonModal
+        visible={selectedReason !== null}
+        nickname={selectedReason?.nickname ?? ''}
+        components={selectedReason?.scoreComponents}
+        onClose={() => setSelectedReason(null)}
+      />
     </View>
   );
 };
@@ -234,42 +216,21 @@ const getStyles = (theme: any) =>
       color: theme.colors.text,
       marginBottom: 10,
     },
-    reasonButton: {
-      alignSelf: 'stretch',
-      marginTop: 6,
+    reasonIconButton: {
+      alignSelf: 'flex-end',
+      marginTop: 5,
       marginBottom: 8,
-      paddingVertical: 7,
-      paddingHorizontal: 5,
-      borderRadius: 7,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: 'center',
+      justifyContent: 'center',
       borderWidth: 1,
       borderColor: theme.colors.border,
-    },
-    reasonButtonText: {
-      color: theme.colors.primary,
-      fontSize: 11,
-      fontWeight: '700',
-      textAlign: 'center',
-    },
-    reasonPanel: {
-      alignSelf: 'stretch',
-      padding: 8,
-      marginBottom: 8,
-      borderRadius: 7,
       backgroundColor: theme.colors.background,
     },
-    reasonText: {
-      color: theme.colors.text,
-      fontSize: 11,
-      lineHeight: 18,
-      textAlign: 'right',
-    },
-    reasonPersonality: {
-      color: theme.colors.text,
-      fontSize: 11,
-      lineHeight: 18,
-      textAlign: 'right',
-      fontWeight: '600',
-      marginTop: 6,
+    reasonIcon: {
+      fontSize: 19,
     },
     actions: {
       flexDirection: 'row',

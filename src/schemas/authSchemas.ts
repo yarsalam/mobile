@@ -54,7 +54,7 @@ export const loginSchema = z.object({
     ),
   password: z
     .string({message: 'رمز عبور را وارد کنید'})
-    .nonempty('رمز عبور نمیتوانپ خالی باشد کنید'),
+    .nonempty('رمز عبور نمی‌تواند خالی باشد'),
 });
 
 const baseMultiStepProfileSchema = z.object({
