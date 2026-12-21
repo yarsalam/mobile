@@ -1,6 +1,5 @@
 import React from 'react';
 import TestRenderer, {act} from 'react-test-renderer';
-import {TextInput, View} from 'react-native';
 import {MainProvider} from '../../context/MainContext';
 import Login from './Login';
 import {useLoginMutation} from '../../api/auth/mutations/useLoginutation';
