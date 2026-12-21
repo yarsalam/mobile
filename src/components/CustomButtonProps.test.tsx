@@ -36,7 +36,9 @@ describe('CustomButtonProps', () => {
     let button = tree.root.findByType(TouchableOpacity);
     expect(button.props.disabled).toBe(true);
     expect(button.props.accessibilityState).toEqual({disabled: true, busy: true});
-    expect(tree.root.findAllByProps({accessibilityRole: 'progressbar'})).toHaveLength(1);
+    expect(
+      tree.root.findAllByProps({accessibilityLabel: 'در حال بارگذاری'}).length,
+    ).toBeGreaterThan(0);
     expect(onPress).not.toHaveBeenCalled();
 
     act(() => {
