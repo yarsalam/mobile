@@ -61,7 +61,11 @@ const TelegramActivation: React.FC<Props> = ({navigation}) => {
         channel: 'telegram',
       });
 
-      const res = await completeVerification.mutateAsync(phoneNumber);
+      const res = await completeVerification.mutateAsync({
+        phone: phoneNumber,
+        deliveryAttempted: false,
+        channel: 'telegram',
+      });
 
       await AsyncStorage.setItem('temp_auth_token', res.token);
 

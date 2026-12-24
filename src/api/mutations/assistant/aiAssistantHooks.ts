@@ -64,6 +64,35 @@ export const useSendMessage = () => {
         queryKey: ['assistant-conversation', variables.convId],
       });
     },
+    onError: (_, variables) => {
+      // The backend persists the user message before attempting generation.
+      queryClient.invalidateQueries({
+        queryKey: ['assistant-conversation', variables.convId],
+      });
+    },
+  });
+};
+
+export const useRetryAssistantMessage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      convId,
+      messageId,
+    }: {
+      convId: number;
+      messageId: number;
+    }) => api.retryAssistantMessage(convId, messageId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['assistant-conversation', variables.convId],
+      });
+    },
+    onError: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['assistant-conversation', variables.convId],
+      });
+    },
   });
 };
 

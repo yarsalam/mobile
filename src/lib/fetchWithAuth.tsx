@@ -51,9 +51,15 @@ export const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
     const error = new Error(parsed?.message || 'خطا در سرور') as Error & {
       code?: string | null;
       status?: number;
+      conversationId?: number;
+      userMessageId?: number;
+      messagePersisted?: boolean;
     };
     error.code = parsed?.code || null;
     error.status = response.status;
+    error.conversationId = parsed?.conversationId;
+    error.userMessageId = parsed?.userMessageId;
+    error.messagePersisted = parsed?.messagePersisted === true;
     throw error;
   }
 

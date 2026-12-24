@@ -82,7 +82,7 @@ export const AuthProvider = ({children}: {children: React.ReactNode}) => {
 
       await AsyncStorage.setItem('auth_token', newToken);
       setTokenState(newToken);
-
+			console.log('auth_token:',newToken)
       const decodedToken = decodeToken(newToken);
       if (decodedToken?.temporary === true) {
         queryClient.removeQueries({queryKey: ['me']});

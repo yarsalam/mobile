@@ -16,6 +16,15 @@ export const sendMessage = (convId: number, message: string) =>
     body: JSON.stringify({message}),
   });
 
+export const retryAssistantMessage = (
+  convId: number,
+  messageId: number,
+) =>
+  fetchWithAuth(
+    `${BASE}/conversations/${convId}/messages/${messageId}/retry`,
+    {method: 'POST'},
+  );
+
 export const fetchAdvice = () => fetchWithAuth(`${BASE}/advice`);
 export const fetchGuidance = () => fetchWithAuth(`${BASE}/guidance`);
 export const fetchOptimizationPlan = () => fetchWithAuth(`${BASE}/optimization-plan`);

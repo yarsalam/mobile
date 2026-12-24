@@ -1,5 +1,5 @@
 import {fetchWithAuth} from '../../lib/fetchWithAuth';
-import {fetchSuggestReply} from './aiAssistant';
+import {fetchSuggestReply, retryAssistantMessage} from './aiAssistant';
 
 jest.mock('../../lib/fetchWithAuth', () => ({
   fetchWithAuth: jest.fn(),
@@ -37,5 +37,22 @@ describe('fetchSuggestReply', () => {
         message: 'یک پیام برای دستیار',
       }),
     });
+  });
+});
+
+
+describe('retryAssistantMessage', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedFetch.mockResolvedValue({message: 'پاسخ مجدد'} as any);
+  });
+
+  it('retries the existing persisted user message without posting its content again', async () => {
+    await retryAssistantMessage(12, 345);
+
+    expect(mockedFetch).toHaveBeenCalledWith(
+      '/ai-assistant/conversations/12/messages/345/retry',
+      {method: 'POST'},
+    );
   });
 });
