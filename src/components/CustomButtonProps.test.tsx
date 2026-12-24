@@ -4,7 +4,12 @@ import {Text, TouchableOpacity} from 'react-native';
 import {MainProvider} from '../context/MainContext';
 import CustomButton from './CustomButtonProps';
 
-function renderButton(props: React.ComponentProps<typeof CustomButton>) {
+type TestButtonProps = Omit<
+  React.ComponentProps<typeof CustomButton>,
+  'label'
+>;
+
+function renderButton(props: TestButtonProps) {
   let tree!: ReturnType<typeof TestRenderer.create>;
   act(() => {
     tree = TestRenderer.create(

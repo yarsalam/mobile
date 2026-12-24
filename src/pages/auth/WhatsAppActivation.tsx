@@ -16,6 +16,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WhatsAppActivation'>;
 
 const WhatsAppActivation: React.FC<Props> = ({navigation}) => {
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+  const [whatsappOpened, setWhatsappOpened] = useState(false);
   const {showToast} = useToast();
   const saveWhatsApp = useSaveWhatsAppMutation();
   const verifyWhatsApp = useVerifyWhatsAppMutation();
@@ -29,63 +30,80 @@ const WhatsAppActivation: React.FC<Props> = ({navigation}) => {
     loadPhoneNumber();
   }, []);
 
-  // 1) ارسال پیام واتساپ با OTP
+  // Save the OTP first, then open WhatsApp.
   const sendWhatsAppMessage = async () => {
-    if (!phoneNumber) return;
+    if (!phoneNumber) {
+      showToast('شماره تلفن پیدا نشد', 'error');
+      return;
+    }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
     try {
-      // ذخیره OTP در سرور + دریافت sessionId
-      const res = await saveWhatsApp.mutateAsync({phone: phoneNumber, otp});
-      console.log('saveWhatsApp response:', res); // ← این لاگ را اضافه کن
+      await saveWhatsApp.mutateAsync({phone: phoneNumber, otp});
 
       const receiver = '989303934386';
-
       const msg = `کد تایید شما: ${otp}`;
+      const link = `https://wa.me/${receiver}?text=${encodeURIComponent(msg)}`;
 
-      console.log('WhatsApp message:', msg); // ← لاگ متن کامل
-
-      const encoded = encodeURIComponent(msg);
-      const link = `https://wa.me/${receiver}?text=${encoded}`;
-
-      Linking.openURL(link).catch(err => {
-        console.error('WhatsApp link error:', err);
-        showToast('خطا در باز کردن واتساپ', 'error');
-      });
+      await Linking.openURL(link);
+      setWhatsappOpened(true);
     } catch (err) {
-      console.error('saveWhatsAppOtp error:', err);
-      showToast('خطا در ذخیره OTP', 'error');
+      console.error('WhatsApp launch/save failed');
+      showToast('باز کردن واتساپ یا آماده‌سازی پیام ناموفق بود', 'error');
     }
   };
 
-  // 2) چک کردن وضعیت Verify از سرور
+  // Returning to this screen and pressing Continue records the user's
+  // confirmation that they attempted to send the prepared WhatsApp message.
   const onContinue = async () => {
-    // مرحله ۱: چک کن واتساپ تأیید شده؟
-    const verifyRes = await verifyWhatsApp.mutateAsync(phoneNumber);
-
-    if (!verifyRes.verified) {
-      showToast('هنوز پیام واتساپ دریافت نشده', 'error');
+    if (!phoneNumber) {
+      showToast('شماره تلفن پیدا نشد', 'error');
       return;
     }
 
-    // مرحله ۲: حالا توکن موقت رو بگیر!
+    if (!whatsappOpened) {
+      showToast('ابتدا پیام واتساپ را باز کنید', 'error');
+      return;
+    }
+
+    let deliveryVerified = false;
+
     try {
-      const completeRes = await completeVerification.mutateAsync(phoneNumber);
-      console.log('completeRes:', JSON.stringify(completeRes));
+      const verifyRes = await verifyWhatsApp.mutateAsync(phoneNumber);
+      deliveryVerified = verifyRes?.verified === true;
+    } catch {
+      // The backend still checks delivery independently. If that check
+      // is unavailable or false, the user's send-attempt confirmation
+      // is sent separately.
+      deliveryVerified = false;
+    }
+
+    try {
+      const completeRes = await completeVerification.mutateAsync({
+        phone: phoneNumber,
+        deliveryAttempted: !deliveryVerified,
+      });
+
       await AsyncStorage.setItem('temp_auth_token', completeRes.token);
 
-      showToast('تأیید شد! حالا پروفایلت رو کامل کن', 'success');
+      showToast(
+        deliveryVerified
+          ? 'شماره تأیید شد؛ پروفایلت را کامل کن'
+          : 'تلاش ارسال ثبت شد؛ پروفایلت را کامل کن',
+        'success',
+      );
       navigation.navigate('multiStepProfile');
     } catch (err: any) {
-      showToast(err.message || 'خطا در دریافت توکن موقت', 'error');
+      showToast(err?.message || 'آماده‌سازی ثبت‌نام ناموفق بود', 'error');
     }
   };
+
 
   return (
     <AuthLayout cardTitle="فعالسازی واتساپ">
       <GlobalText style={styles.subText}>
-        روی «ارسال پیام واتساپ» بزنید و پیام را ارسال کنید، سپس ادامه را بزنید.
+        پیام را در واتساپ باز کنید، دکمه ارسال را بزنید و پس از بازگشت به این صفحه «ادامه» را انتخاب کنید.
       </GlobalText>
 
       <CustomButton
@@ -100,7 +118,7 @@ const WhatsAppActivation: React.FC<Props> = ({navigation}) => {
         onPress={onContinue}
         gradient={true}
         style={{marginTop: 20}}
-        loading={verifyWhatsApp.isPending}
+        loading={verifyWhatsApp.isPending || completeVerification.isPending}
       />
     </AuthLayout>
   );

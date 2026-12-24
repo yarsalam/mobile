@@ -1,14 +1,30 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 
-export interface PersonalityMatchingConsent {
+export type PersonalityMatchingSource =
+  | 'validated_questionnaire'
+  | 'self_authored_profile_and_messages';
+
+export interface PersonalityMatchingConsentSourceState {
+  eligible: boolean;
   enabled: boolean;
-  source: string | null;
-  eligibleSources: string[];
   policyVersion: string | null;
   grantedAt: string | null;
   revokedAt: string | null;
-  updatedAt: string | null;
+}
+
+export interface PersonalityMatchingConsent {
+  visible: boolean;
+  questionnaire: PersonalityMatchingConsentSourceState;
+  text: PersonalityMatchingConsentSourceState & {
+    calibrated: false;
+  };
+  indexRefresh?: 'completed' | 'pending';
+}
+
+export interface UpdatePersonalityMatchingConsentInput {
+  source: PersonalityMatchingSource;
+  enabled: boolean;
 }
 
 const QUERY_KEY = ['personality', 'matching-consent'] as const;
@@ -20,12 +36,13 @@ export async function getPersonalityMatchingConsent() {
   );
 }
 
-export async function setPersonalityMatchingConsent(input: boolean | {enabled: boolean; source?: string}) {
-  const body = typeof input === 'boolean' ? {enabled: input} : input;
+export async function setPersonalityMatchingConsent(
+  input: UpdatePersonalityMatchingConsentInput,
+) {
   return unwrap<PersonalityMatchingConsent>(
     await fetchWithAuth('/personality/matching-consent', {
       method: 'PATCH',
-      body: JSON.stringify(body),
+      body: JSON.stringify(input),
     }),
   );
 }
@@ -42,7 +59,7 @@ export function useSetPersonalityMatchingConsent() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: setPersonalityMatchingConsent,
-    onSuccess: async (consent) => {
+    onSuccess: async consent => {
       queryClient.setQueryData(QUERY_KEY, consent);
       await queryClient.invalidateQueries({queryKey: QUERY_KEY});
       await queryClient.invalidateQueries({queryKey: ['suggestions']});

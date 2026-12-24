@@ -3,6 +3,8 @@ export interface SuggestionReasonComponents {
   profileIncluded?: boolean;
   semanticIncluded?: boolean;
   personalityIncluded?: boolean;
+  personalityFit?: number | null;
+  personalitySignalType?: 'tier_c' | 'text_estimate_uncalibrated' | string | null;
   behaviorIncluded?: boolean;
   geoIncluded?: boolean;
   trustIncluded?: boolean;
@@ -37,11 +39,35 @@ export function buildSuggestionReason(
   if (components.probabilityIncluded) criteria.push('شواهد معتبر تعامل متقابل');
   if (components.phaseIncluded) criteria.push('تناسب مرحله فعالیت');
 
+  const hasPersonalityScore =
+    typeof components.personalityFit === 'number' &&
+    Number.isFinite(components.personalityFit);
+
+  let personality: string;
+
+  if (hasPersonalityScore && components.personalitySignalType === 'text_estimate_uncalibrated') {
+    personality =
+      'سیگنال شخصیت‌شناسی مبتنی بر تحلیل متون در امتیاز سازگاری این پیشنهاد استفاده شده است. این برآورد تخمینی و غیرکالیبره است و به معنی تأیید اعتبارسنجی‌شده Tier-C یا استفاده از پرسش‌نامه نیست.';
+  } else if (hasPersonalityScore && components.personalitySignalType === 'tier_c') {
+    personality =
+      'سیگنال شخصیت‌شناسی اعتبارسنجی‌شده Tier-C در امتیاز سازگاری این پیشنهاد استفاده شده است.';
+  } else if (hasPersonalityScore) {
+    personality =
+      'امتیاز شخصیت‌شناسی در پاسخ سرور وجود دارد، اما نوع سیگنال آن مشخص نیست؛ بنابراین جزئیات منبع قابل تأیید نیست.';
+  } else if (components.personalityIncluded === true) {
+    personality =
+      'طبق اعلام سرور، سیگنال شخصیت‌شناسی در امتیاز سازگاری این پیشنهاد دخیل بوده است؛ اما نوع و منبع سیگنال در پاسخ مشخص نشده است.';
+  } else if (components.personalityIncluded === false) {
+    personality =
+      'شخصیت‌شناسی در این پیشنهاد استفاده نشده است؛ سایر معیارهای معتبر بدون جریمه ادامه دارند.';
+  } else {
+    personality =
+      'وضعیت استفاده از شخصیت‌شناسی در این پیشنهاد از پاسخ فعلی سرور مشخص نیست.';
+  }
+
   return {
     detailsAvailable: true,
     criteria,
-    personality: components.personalityIncluded
-      ? 'شخصیت‌شناسی در سازگاری دخیل بوده است؛ فقط به این دلیل که هر دو نفر رضایت مستقل Matching و منبع واجد شرایط و اعتبارسنجی‌شده داشته‌اند.'
-      : 'شخصیت‌شناسی در این پیشنهاد استفاده نشده است؛ شرایط لازم برای هر دو نفر هم‌زمان برقرار نبوده است. سایر معیارهای معتبر بدون جریمه ادامه دارند.',
+    personality,
   };
 }

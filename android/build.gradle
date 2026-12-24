@@ -25,3 +25,15 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// YARSALAM_GLOBAL_DEPENDENCY_REPOSITORIES
+// Apply mirrors to every project, including :app runtime dependencies.
+allprojects {
+    repositories {
+        maven { url "https://maven.aliyun.com/repository/google" }
+        maven {
+            url "https://maven.aliyun.com/repository/central"
+            metadataSources { mavenPom(); artifact() }
+        }
+    }
+}

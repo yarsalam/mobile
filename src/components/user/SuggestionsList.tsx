@@ -34,6 +34,8 @@ interface Suggestion {
     profileIncluded?: boolean;
     semanticIncluded?: boolean;
     personalityIncluded?: boolean;
+    personalityFit?: number | null;
+    personalitySignalType?: 'tier_c' | 'text_estimate_uncalibrated' | string | null;
     behaviorIncluded?: boolean;
     geoIncluded?: boolean;
     trustIncluded?: boolean;

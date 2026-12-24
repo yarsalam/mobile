@@ -24,7 +24,6 @@ const SettingsScreen: React.FC = () => {
           <Text style={[styles.arrow, { color: theme.colors.arrowColor }]}>›</Text>
           <Text style={[styles.optionText, { color: theme.colors.text }]}>تنظیمات نمایش</Text>
         </TouchableOpacity>
-        {/* گزینه‌های دیگر تنظیمات در آینده */}
       </View>
     </MainLayout>
   );

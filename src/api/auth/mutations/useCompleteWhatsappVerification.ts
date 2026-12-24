@@ -8,7 +8,7 @@ export function useCompleteVerification() {
   return useMutation({
     mutationFn: completeVerification,
     onSuccess: () => {
-      showToast('شماره با موفقیت تایید شد', 'success');
+      showToast('مرحله ثبت‌نام آماده تکمیل پروفایل است', 'success');
     },
     onError: err => showToast(err?.message || 'تایید شماره انجام نشد', 'error'),
   });

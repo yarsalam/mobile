@@ -128,18 +128,29 @@ export default function Bfi29QuestionnaireCard() {
           {assessment && !showForm ? (
             <View style={styles.results}>
               <GlobalText style={[styles.resultTitle, {color: theme.colors.text}]}>
-                نتیجه کمکی · {assessment.assessedAt.slice(0, 10)}
+                نتیجه کمکی · {
+                  typeof assessment.assessedAt === 'string' &&
+                  !Number.isNaN(Date.parse(assessment.assessedAt))
+                    ? assessment.assessedAt.slice(0, 10)
+                    : 'تاریخ نامشخص'
+                }
               </GlobalText>
-              {Object.entries(assessment.scores).map(([factor, score]) => (
-                <View key={factor} style={styles.scoreRow}>
-                  <GlobalText style={[styles.scoreLabel, {color: theme.colors.text}]}>
-                    {data.instrument.factorLabels[factor as keyof typeof data.instrument.factorLabels]}
-                  </GlobalText>
-                  <GlobalText style={[styles.scoreValue, {color: theme.colors.text}]}>
-                    {score.toFixed(2)} از ۵
-                  </GlobalText>
-                </View>
-              ))}
+              {assessment.scores && typeof assessment.scores === 'object'
+                ? Object.entries(assessment.scores)
+                    .filter((entry): entry is [string, number] =>
+                      typeof entry[1] === 'number' && Number.isFinite(entry[1]),
+                    )
+                    .map(([factor, score]) => (
+                      <View key={factor} style={styles.scoreRow}>
+                        <GlobalText style={[styles.scoreLabel, {color: theme.colors.text}]}>
+                          {data.instrument.factorLabels[factor as keyof typeof data.instrument.factorLabels] ?? factor}
+                        </GlobalText>
+                        <GlobalText style={[styles.scoreValue, {color: theme.colors.text}]}>
+                          {score.toFixed(2)} از ۵
+                        </GlobalText>
+                      </View>
+                    ))
+                : null}
               <GlobalText style={[styles.note, {color: theme.colors.text}]}>
                 این نمره‌ها کالیبره نشده‌اند و در Matching استفاده نمی‌شوند.
               </GlobalText>

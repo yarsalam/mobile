@@ -1,7 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 
-export type TextAnalysisSource = 'profile' | 'messages' | 'support_tickets' | 'assistant_prompts';
+export type TextAnalysisSource = 'profile' | 'messages' | 'assistant_prompts';
 
 export interface TextAnalysisConsent {
   enabled: boolean;
@@ -73,8 +73,8 @@ export async function getTextOceanEstimate() {
   );
 }
 
-export async function setTextAnalysisConsent(input: boolean | {enabled: boolean; sources?: TextAnalysisSource[]}) {
-  const body = typeof input === 'boolean' ? {enabled: input} : input;
+export async function setTextAnalysisConsent(input: {enabled: boolean; sources?: TextAnalysisSource[]}) {
+  const body = input;
   return unwrap<TextAnalysisConsent>(
     await fetchWithAuth('/personality/text-analysis-consent', {
       method: 'PATCH',
