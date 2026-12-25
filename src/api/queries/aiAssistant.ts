@@ -44,3 +44,9 @@ export const fetchSuggestReply = (
     method: 'POST',
     body: JSON.stringify({convId, targetUserId, message}),
   });
+
+export const rewriteChatMessage = (targetUserId: number, message: string) =>
+  fetchWithAuth(`${BASE}/rewrite-message`, {
+    method: 'POST',
+    body: JSON.stringify({targetUserId, message}),
+  });
