@@ -45,7 +45,10 @@ export function buildSuggestionReason(
 
   let personality: string;
 
-  if (hasPersonalityScore && components.personalitySignalType === 'text_estimate_uncalibrated') {
+  if (hasPersonalityScore && components.personalitySignalType === 'combined') {
+    personality =
+      'سیگنال شخصیت‌شناسی مبتنی بر پرسش‌نامه و تحلیل متون، هر دو در امتیاز سازگاری این پیشنهاد استفاده شده‌اند. برآورد متنی تخمینی و غیرکالیبره است.';
+  } else if (hasPersonalityScore && components.personalitySignalType === 'text_estimate_uncalibrated') {
     personality =
       'سیگنال شخصیت‌شناسی مبتنی بر تحلیل متون در امتیاز سازگاری این پیشنهاد استفاده شده است. این برآورد تخمینی و غیرکالیبره است و به معنی تأیید اعتبارسنجی‌شده Tier-C یا استفاده از پرسش‌نامه نیست.';
   } else if (hasPersonalityScore && components.personalitySignalType === 'tier_c') {
