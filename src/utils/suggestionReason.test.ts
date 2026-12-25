@@ -50,6 +50,17 @@ describe('personality signal explanation', () => {
     expect(reason.personality).not.toContain('استفاده نشده');
   });
 
+  it('explains combined questionnaire and text sources when both contribute to compatibility', () => {
+    const reason = buildSuggestionReason({
+      personalityFit: 0.82,
+      personalitySignalType: 'combined',
+    });
+
+    expect(reason.personality).toContain('پرسش‌نامه و تحلیل متون');
+    expect(reason.personality).toContain('هر دو');
+    expect(reason.personality).toContain('غیرکالیبره');
+  });
+
   it('identifies a Tier-C personality signal when its score is present', () => {
     const reason = buildSuggestionReason({
       personalityFit: 0.8,
