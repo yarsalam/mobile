@@ -418,7 +418,7 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                   <View style={{flexDirection: 'row-reverse', gap: 10, marginTop: 10}}>
                     <TouchableOpacity
                       disabled={profileExplanation.isPending}
-                      onPress={() => profileExplanation.mutate(user.id, {
+                      onPress={() => Alert.alert('پردازش اطلاعات پروفایل', 'فقط اطلاعاتی که در پروفایل قابل مشاهده است برای تولید توضیح به سرویس هوش مصنوعی بیرونی ارسال می‌شود. اطلاعات خصوصی یا پنهان ارسال نمی‌شود.', [{text: 'انصراف', style: 'cancel'}, {text: 'تأیید', onPress: () => profileExplanation.mutate(user.id, {
                         onSuccess: (result: any) => Alert.alert(
                           'شناخت پروفایل',
                           result?.status === 'ready'
@@ -426,14 +426,14 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                             : (result?.limitations || ['اطلاعات کافی در پروفایل وجود ندارد.']).join('\n'),
                         ),
                         onError: () => Alert.alert('تحلیل در دسترس نیست', 'لطفاً کمی بعد دوباره تلاش کنید.'),
-                      })}>
+                      })} }])}>
                       <GlobalText style={{color: theme.colors.primary, fontSize: 13}}>
                         {profileExplanation.isPending ? 'در حال تحلیل…' : 'شناخت پروفایل با هوش مصنوعی'}
                       </GlobalText>
                     </TouchableOpacity>
                     <TouchableOpacity
                       disabled={compatibilityExplanation.isPending}
-                      onPress={() => compatibilityExplanation.mutate(user.id, {
+                      onPress={() => Alert.alert('پردازش اطلاعات برای مقایسه', 'فقط اطلاعات قابل مشاهده پروفایل شما و طرف مقابل برای مقایسه به سرویس هوش مصنوعی بیرونی ارسال می‌شود. اطلاعات خصوصی یا پنهان ارسال نمی‌شود.', [{text: 'انصراف', style: 'cancel'}, {text: 'تأیید', onPress: () => compatibilityExplanation.mutate(user.id, {
                         onSuccess: (result: any) => Alert.alert(
                           'توضیح سازگاری',
                           result?.status === 'ready'
@@ -448,7 +448,7 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                             : (result?.explanation || 'اطلاعات کافی برای مقایسه وجود ندارد.'),
                         ),
                         onError: () => Alert.alert('مقایسه در دسترس نیست', 'لطفاً کمی بعد دوباره تلاش کنید.'),
-                      })}>
+                      })} }])}>
                       <GlobalText style={{color: theme.colors.primary, fontSize: 13}}>
                         {compatibilityExplanation.isPending ? 'در حال مقایسه…' : 'توضیح سازگاری'}
                       </GlobalText>
