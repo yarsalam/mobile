@@ -119,3 +119,19 @@ export const useRewriteChatMessage = () =>
       message: string;
     }) => api.rewriteChatMessage(targetUserId, message),
   });
+
+
+export const useProfileExplanation = () =>
+  useMutation({
+    mutationFn: (targetUserId: number) => api.fetchProfileExplanation(targetUserId),
+  });
+
+export const useCompatibilityExplanation = () =>
+  useMutation({
+    mutationFn: (targetUserId: number) => api.fetchCompatibilityExplanation(targetUserId),
+  });
+
+export const useConversationSummary = () =>
+  useMutation({
+    mutationFn: (targetUserId: number) => api.fetchConversationSummary(targetUserId),
+  });
