@@ -1,6 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {sendMessage} from '../../queries/messages';
-import {Alert} from 'react-native';
 
 interface SendMessageVariables {
   senderId: number;
@@ -116,7 +115,6 @@ export const useSendMessage = () => {
         ['chat', newMsg.senderId, newMsg.receiverId],
         context?.previousChatData,
       );
-      Alert.alert('خطا', 'مشکلی در ارسال پیام پیش آمد.');
     },
     onSettled: (data, error, variables) => {
       // اطمینان حاصل کنید که کش برای این چت (صرف نظر از موفقیت یا خطا) تمیز است
