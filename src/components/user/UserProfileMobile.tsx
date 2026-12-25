@@ -7,6 +7,7 @@ import {
   Image,
   Dimensions,
   Animated,
+  Alert,
 } from 'react-native';
 import {useAuth} from '../../context/AuthContext';
 import {useImageContext} from '../../context/ImageContext';
@@ -31,6 +32,7 @@ import {useUnBlockMutation} from '../../api/intractions/mutations/useUnBlockMuta
 import {useRelationStatus} from '../../api/mutations/relations';
 import {API_BASE_URL} from '../../config/api';
 import {useRecordVisit} from '../../api/mutations/visitors/useRecordVisit';
+import {useProfileExplanation, useCompatibilityExplanation} from '../../api/mutations/assistant/aiAssistantHooks';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 const AVATAR_SIZE = SCREEN_WIDTH * 0.32;
@@ -166,6 +168,8 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
   const reportMutation = useReportMutation();
   const blockMutation = useBlockMutation();
   const unBlockMutation = useUnBlockMutation();
+  const profileExplanation = useProfileExplanation();
+  const compatibilityExplanation = useCompatibilityExplanation();
   const {data: relation} = useRelationStatus(user?.id);
   const isBlockedByMe = relation?.blockedByMe;
 
@@ -410,6 +414,47 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                   isOwnProfile={isOwnProfile}
                   onUpgrade={() => navigation.navigate('Products')}
                 />
+                {!isOwnProfile && (
+                  <View style={{flexDirection: 'row-reverse', gap: 10, marginTop: 10}}>
+                    <TouchableOpacity
+                      disabled={profileExplanation.isPending}
+                      onPress={() => profileExplanation.mutate(user.id, {
+                        onSuccess: (result: any) => Alert.alert(
+                          'شناخت پروفایل',
+                          result?.status === 'ready'
+                            ? [result.summary, ...(result.evidence || []).map((item: any) => `• ${item.claim} (منبع: ${item.source})`), ...(result.limitations || [])].join('\n')
+                            : (result?.limitations || ['اطلاعات کافی در پروفایل وجود ندارد.']).join('\n'),
+                        ),
+                        onError: () => Alert.alert('تحلیل در دسترس نیست', 'لطفاً کمی بعد دوباره تلاش کنید.'),
+                      })}>
+                      <GlobalText style={{color: theme.colors.primary, fontSize: 13}}>
+                        {profileExplanation.isPending ? 'در حال تحلیل…' : 'شناخت پروفایل با هوش مصنوعی'}
+                      </GlobalText>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      disabled={compatibilityExplanation.isPending}
+                      onPress={() => compatibilityExplanation.mutate(user.id, {
+                        onSuccess: (result: any) => Alert.alert(
+                          'توضیح سازگاری',
+                          result?.status === 'ready'
+                            ? [
+                                'شباهت‌ها:',
+                                ...(result.similarities || []).map((item: any) => `• ${item.claim}`),
+                                'تفاوت‌ها:',
+                                ...(result.differences || []).map((item: any) => `• ${item.claim}`),
+                                result.explanation,
+                                ...(result.limitations || []),
+                              ].join('\n')
+                            : (result?.explanation || 'اطلاعات کافی برای مقایسه وجود ندارد.'),
+                        ),
+                        onError: () => Alert.alert('مقایسه در دسترس نیست', 'لطفاً کمی بعد دوباره تلاش کنید.'),
+                      })}>
+                      <GlobalText style={{color: theme.colors.primary, fontSize: 13}}>
+                        {compatibilityExplanation.isPending ? 'در حال مقایسه…' : 'توضیح سازگاری'}
+                      </GlobalText>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
 
               {/* اطلاعات */}
