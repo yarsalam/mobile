@@ -56,3 +56,37 @@ describe('retryAssistantMessage', () => {
     );
   });
 });
+
+describe('AI product feature API contracts', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedFetch.mockResolvedValue({status: 'ready'} as any);
+  });
+
+  it('requests profile explanation for the selected target user', async () => {
+    const {fetchProfileExplanation} = await import('./aiAssistant');
+    await fetchProfileExplanation(27);
+    expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/profile-explanation', {
+      method: 'POST',
+      body: JSON.stringify({targetUserId: 27}),
+    });
+  });
+
+  it('requests compatibility explanation for the selected target user', async () => {
+    const {fetchCompatibilityExplanation} = await import('./aiAssistant');
+    await fetchCompatibilityExplanation(28);
+    expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/compatibility-explanation', {
+      method: 'POST',
+      body: JSON.stringify({targetUserId: 28}),
+    });
+  });
+
+  it('requests a summary for the current conversation peer', async () => {
+    const {fetchConversationSummary} = await import('./aiAssistant');
+    await fetchConversationSummary(29);
+    expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/conversation-summary', {
+      method: 'POST',
+      body: JSON.stringify({targetUserId: 29}),
+    });
+  });
+});
