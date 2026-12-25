@@ -27,7 +27,7 @@ import {useModeratedSend} from '../../lib/useModeratedSend';
 import {useQueryClient} from '@tanstack/react-query';
 import {useChatMessages} from '../../api/mutations/messages/useChatMessages';
 import {useSuggestReply, useRewriteChatMessage, useConversationSummary} from '../../api/mutations/assistant/aiAssistantHooks';
-import {requestReplySuggestionConsent} from '../../lib/requestReplySuggestionConsent';
+import {requestReplySuggestionConsent, requestConversationSummaryConsent} from '../../lib/requestReplySuggestionConsent';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../../types/rootStackParamList';
 
@@ -310,21 +310,25 @@ const ChatScreen = ({route}: Props) => {
 
 
   const handleConversationSummary = useCallback(() => {
-    conversationSummaryMutation.mutate(userId, {
-      onSuccess: (result: any) => {
-        const text = result?.status === 'ready'
-          ? [
-              result.summary,
-              result.openQuestion ? `سؤال باز: ${result.openQuestion}` : '',
-              ...(result.nextTopics || []).map((topic: string) => `موضوع بعدی: ${topic}`),
-              ...(result.limitations || []),
-            ].filter(Boolean).join('\n')
-          : 'برای خلاصه‌سازی، پیام تأییدشده کافی در دسترس نیست.';
-        showModal('خلاصه مکالمه', text, [{text: 'باشه', onPress: hideModal}]);
-      },
-      onError: () => showModal('خلاصه مکالمه آماده نشد', 'لطفاً کمی بعد دوباره تلاش کنید.', [
-        {text: 'باشه', onPress: hideModal},
-      ]),
+    requestConversationSummaryConsent({
+      showModal,
+      hideModal,
+      onConfirm: () => conversationSummaryMutation.mutate(userId, {
+        onSuccess: (result: any) => {
+          const text = result?.status === 'ready'
+            ? [
+                result.summary,
+                result.openQuestion ? `سؤال باز: ${result.openQuestion}` : '',
+                ...(result.nextTopics || []).map((topic: string) => `موضوع بعدی: ${topic}`),
+                ...(result.limitations || []),
+              ].filter(Boolean).join('\n')
+            : 'برای خلاصه‌سازی، پیام تأییدشده کافی در دسترس نیست.';
+          showModal('خلاصه مکالمه', text, [{text: 'باشه', onPress: hideModal}]);
+        },
+        onError: () => showModal('خلاصه مکالمه آماده نشد', 'لطفاً کمی بعد دوباره تلاش کنید.', [
+          {text: 'باشه', onPress: hideModal},
+        ]),
+      }),
     });
   }, [conversationSummaryMutation, userId, showModal, hideModal]);
 
