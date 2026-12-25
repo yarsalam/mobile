@@ -108,3 +108,14 @@ export const useSuggestReply = () =>
       message: string;
     }) => api.fetchSuggestReply(convId, message, targetUserId),
   });
+
+export const useRewriteChatMessage = () =>
+  useMutation({
+    mutationFn: ({
+      targetUserId,
+      message,
+    }: {
+      targetUserId: number;
+      message: string;
+    }) => api.rewriteChatMessage(targetUserId, message),
+  });
