@@ -215,7 +215,7 @@ jobs:
         run: |
           set -euo pipefail
           OUT="android/app/build/outputs/apk/debug"
-          for apk in "$OUT/app-arm64-v8a-debug.apk" "$OUT/app-armeabi-v7a-debug.apk"; do
+          for apk in "$OUT/app-arm64-v8a-debug.apk" "$OUT/app-armeabi-v7a-debug.apk" "$OUT/app-x86_64-debug.apk"; do
             test -s "$apk"
             if ! unzip -Z1 "$apk" | grep -Fxq "assets/index.android.bundle"; then
               echo "::error::Standalone APK is missing assets/index.android.bundle: $apk"
@@ -232,10 +232,12 @@ jobs:
           mkdir -p dist
           test -s "$OUT/app-arm64-v8a-debug.apk"
           test -s "$OUT/app-armeabi-v7a-debug.apk"
+          test -s "$OUT/app-x86_64-debug.apk"
           cp "$OUT/app-arm64-v8a-debug.apk" dist/yarsalam-test-arm64-v8a.apk
           cp "$OUT/app-armeabi-v7a-debug.apk" dist/yarsalam-test-armeabi-v7a.apk
+          cp "$OUT/app-x86_64-debug.apk" dist/yarsalam-test-x86_64.apk
           cd dist
-          sha256sum yarsalam-test-arm64-v8a.apk yarsalam-test-armeabi-v7a.apk > SHA256SUMS.txt
+          sha256sum yarsalam-test-arm64-v8a.apk yarsalam-test-armeabi-v7a.apk yarsalam-test-x86_64.apk > SHA256SUMS.txt
           git rev-parse HEAD > SOURCE_COMMIT.txt
           echo "Individual downloadable APK sizes:"
           du -h yarsalam-*.apk
@@ -247,6 +249,7 @@ jobs:
           path: |
             dist/yarsalam-test-arm64-v8a.apk
             dist/yarsalam-test-armeabi-v7a.apk
+            dist/yarsalam-test-x86_64.apk
             dist/SHA256SUMS.txt
             dist/SOURCE_COMMIT.txt
           if-no-files-found: error
@@ -283,7 +286,7 @@ jobs:
           cat > release-notes.md <<'NOTES'
           Automated test build from GitHub Actions.
 
-          Download yarsalam-test-arm64-v8a.apk for most modern Android phones (64-bit ARM). If it is not compatible with the device, try yarsalam-test-armeabi-v7a.apk (32-bit ARM).
+          Download yarsalam-test-arm64-v8a.apk for modern ARM64 phones, yarsalam-test-armeabi-v7a.apk for 32-bit ARM phones, or yarsalam-test-x86_64.apk for x86_64 Android emulators.
 
           These APKs bundle JavaScript and do not require Metro. They are debug-signed test artifacts, not production release APKs. Production releases require the private owner-controlled keystore and the signed release workflow.
           NOTES
@@ -291,6 +294,7 @@ jobs:
           gh release create "$RELEASE_TAG" \
             dist/yarsalam-test-arm64-v8a.apk \
             dist/yarsalam-test-armeabi-v7a.apk \
+            dist/yarsalam-test-x86_64.apk \
             dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$(cat dist/SOURCE_COMMIT.txt)" \
