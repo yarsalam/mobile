@@ -5,6 +5,10 @@ export interface VerificationStatus {
   verifiedAt?: string | null;
   trustScore?: number;
   badge?: string | null;
+  consentRecorded?: boolean;
+  purpose?: 'face_similarity_only';
+  identityVerified?: false;
+  livenessVerified?: false;
 }
 
 export interface VerificationRequestFile {
