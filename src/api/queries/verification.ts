@@ -1,14 +1,36 @@
+import {fetchWithAuth} from '../../lib/fetchWithAuth';
+
 export interface VerificationStatus {
   verified: boolean;
-  badge?: string;
+  verifiedAt?: string | null;
+  trustScore?: number;
+  badge?: string | null;
 }
 
-// The backend currently exposes face verification only through an admin-guarded
-// route; there is no authenticated user endpoint for requesting or reading status.
-export const requestVerification = async (_selfieFile: {uri: string; type: string; name: string}): Promise<never> => {
-  throw new Error('درخواست تأیید چهره از سمت API کاربر هنوز پیاده‌سازی نشده است.');
+export interface VerificationRequestFile {
+  uri: string;
+  type: string;
+  name: string;
+}
+
+export const requestVerification = async (selfieFile: VerificationRequestFile) => {
+  if (!selfieFile?.uri || !selfieFile?.type || !selfieFile?.name) {
+    throw new Error('تصویر سلفی معتبر نیست');
+  }
+
+  const formData = new FormData();
+  formData.append('selfie', {
+    uri: selfieFile.uri,
+    type: selfieFile.type,
+    name: selfieFile.name,
+  } as any);
+  formData.append('consent', 'true');
+
+  return fetchWithAuth('/verification/request', {
+    method: 'POST',
+    body: formData,
+  });
 };
 
-export const getVerificationStatus = async (): Promise<VerificationStatus> => {
-  throw new Error('دریافت وضعیت تأیید چهره از API کاربر هنوز پیاده‌سازی نشده است.');
-};
+export const getVerificationStatus = async (): Promise<VerificationStatus> =>
+  fetchWithAuth('/verification/status');
