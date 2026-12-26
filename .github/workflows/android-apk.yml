@@ -53,7 +53,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-test-apk-${{ github.event.pull_request.head.ref || github.ref }}
@@ -93,30 +93,6 @@ jobs:
       - name: Install Android SDK packages used by the project
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
-
-      - name: Refresh affected npm lock entries for security advisories (temporary)
-        run: npm update --package-lock-only cross-spawn engine.io-client ws fast-xml-parser semver terser
-
-      - name: Commit refreshed mobile dependency lock (temporary)
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "fix(mobile): update vulnerable dependency lock entries"
-            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
-          else
-            echo "Mobile dependency lock is already current."
-          fi
-
-      - name: Export refreshed lockfile for review (temporary)
-        uses: actions/upload-artifact@v4
-        with:
-          name: package7-mobile-lock-refresh
-          path: package-lock.json
-          retention-days: 1
 
       - name: Install locked JavaScript dependencies
         run: npm ci
