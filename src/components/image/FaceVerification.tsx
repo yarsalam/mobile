@@ -42,7 +42,10 @@ const FaceVerification = () => {
     <>
       <AppActionButton
         style={styles.button}
-        onPress={() => setModalVisible(true)}
+        onPress={() => {
+          setConsentAccepted(false);
+          setModalVisible(true);
+        }}
         loading={isPending}
         accessibilityLabel="تأیید چهره"
         indicatorColor="#fff">
@@ -53,7 +56,10 @@ const FaceVerification = () => {
         visible={modalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setModalVisible(false)}>
+        onRequestClose={() => {
+          setConsentAccepted(false);
+          setModalVisible(false);
+        }}>
         <View style={styles.modalOverlay}>
           <View
             style={[
@@ -76,7 +82,10 @@ const FaceVerification = () => {
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setModalVisible(false)}>
+                onPress={() => {
+                  setConsentAccepted(false);
+                  setModalVisible(false);
+                }}>
                 <GlobalText style={styles.cancelText}>انصراف</GlobalText>
               </TouchableOpacity>
               <TouchableOpacity
