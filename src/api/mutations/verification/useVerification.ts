@@ -20,7 +20,7 @@ export const useRequestVerification = () => {
       }
     },
     onError: (error: any) => {
-      showToast(error?.message || 'خطا در برقراری ارتباط', 'error');
+      showToast(error?.response?.data?.message || error?.message || 'خطا در برقراری ارتباط', 'error');
     },
   });
 };
