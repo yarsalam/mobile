@@ -20,6 +20,10 @@ export interface UserImageDto {
   visibility: ImageVisibility;
   approved: boolean;
   moderationStatus: ImageModerationStatus;
+  aiAnalysisStatus?: 'pending' | 'processing' | 'completed' | 'failed';
+  aiSafetyStatus?: 'unknown' | 'clear' | 'flagged' | 'unavailable';
+  aiQualityScore?: number | null;
+  aiAnalyzedAt?: string | null;
 }
 
 export interface VisibleUserImageDto {
