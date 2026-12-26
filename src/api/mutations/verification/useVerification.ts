@@ -14,6 +14,7 @@ export const useRequestVerification = () => {
         showToast(data?.message || 'تأیید با موفقیت انجام شد', 'success');
         // به‌روزرسانی کش کاربر (تا isFaceVerified در profile تغییر کند)
         queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+        queryClient.invalidateQueries({ queryKey: ['verificationStatus'] });
       } else {
         showToast(data?.message || 'تأیید ناموفق بود', 'error');
       }
