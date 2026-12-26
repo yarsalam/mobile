@@ -101,6 +101,7 @@ export default function CardPaymentSheet({data, onClose}: Props) {
           label={submitProof.isPending ? 'در حال ارسال...' : 'ثبت رسید'}
           onPress={handleSubmit}
           gradient
+          loading={submitProof.isPending}
           disabled={submitProof.isPending}
         />
       </View>

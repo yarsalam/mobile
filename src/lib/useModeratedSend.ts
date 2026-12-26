@@ -6,7 +6,11 @@ import {getModerationDecision} from './moderationDecision';
 
 interface UseModeratedSendOptions {
   receiverId: number;
-  onSend: (text: string, acceptModerationWarning?: boolean) => void;
+  onSend: (
+    text: string,
+    acceptModerationWarning?: boolean,
+    operationId?: string,
+  ) => void;
 }
 
 export const useModeratedSend = ({ receiverId, onSend }: UseModeratedSendOptions) => {
@@ -18,15 +22,18 @@ export const useModeratedSend = ({ receiverId, onSend }: UseModeratedSendOptions
       if (!text.trim()) return;
 
       setChecking(true);
+      const operationId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
       try {
         const result = await moderationCheck.mutateAsync({
           text,
           receiverId,
+          operationId,
         });
 
         const decision = getModerationDecision(result);
         if (decision === 'allow') {
-          onSend(text, false);
+          onSend(text, false, operationId);
         } else if (decision === 'confirm') {
           Alert.alert(
             'تأیید هشدار محتوایی',
@@ -35,7 +42,7 @@ export const useModeratedSend = ({ receiverId, onSend }: UseModeratedSendOptions
               {text: 'ویرایش', style: 'cancel'},
               {
                 text: 'می‌پذیرم و ارسال می‌کنم',
-                onPress: () => onSend(text, true),
+                onPress: () => onSend(text, true, operationId),
                 style: 'destructive',
               },
             ],

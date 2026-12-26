@@ -13,7 +13,7 @@ describe('text-derived OCEAN API contract', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('reads consent status', async () => {
-    const value = {enabled: false, policyVersion: 'ocean-text-v1', grantedAt: null, revokedAt: null};
+    const value = {enabled: false, sources: [], policyVersion: 'ocean-text-v2-assistant-user-prompts', grantedAt: null, revokedAt: null};
     mockedFetch.mockResolvedValueOnce({data: value} as any);
     await expect(getTextAnalysisConsent()).resolves.toEqual(value);
     expect(mockedFetch).toHaveBeenCalledWith('/personality/text-analysis-consent');
@@ -27,12 +27,18 @@ describe('text-derived OCEAN API contract', () => {
   });
 
   it('records explicit consent changes', async () => {
-    const value = {enabled: true, policyVersion: 'ocean-text-v1'};
+    const value = {
+      enabled: true,
+      sources: ['profile', 'messages'] as ('profile' | 'messages')[],
+      policyVersion: 'ocean-text-v2-assistant-user-prompts',
+    };
     mockedFetch.mockResolvedValueOnce({data: value} as any);
-    await expect(setTextAnalysisConsent(true)).resolves.toEqual(value);
+    await expect(
+      setTextAnalysisConsent({enabled: true, sources: ['profile', 'messages']}),
+    ).resolves.toEqual(value);
     expect(mockedFetch).toHaveBeenCalledWith('/personality/text-analysis-consent', {
       method: 'PATCH',
-      body: JSON.stringify({enabled: true}),
+      body: JSON.stringify({enabled: true, sources: ['profile', 'messages']}),
     });
   });
 

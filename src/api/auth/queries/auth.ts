@@ -65,10 +65,18 @@ export const verifyWhatsApp = (phone: string | null) => {
   });
 };
 
-export const completeVerification = (phone: string | null) => {
+export const completeVerification = (data: {
+  phone: string | null;
+  deliveryAttempted: boolean;
+  channel?: 'whatsapp' | 'telegram';
+}) => {
   return publicFetch(`${API_BASE_URL}/auth/register/complete-verification`, {
     method: 'POST',
-    body: JSON.stringify({phone}),
+    body: JSON.stringify({
+      phone: data.phone,
+      channel: data.channel || 'whatsapp',
+      deliveryAttempted: data.deliveryAttempted,
+    }),
   });
 };
 

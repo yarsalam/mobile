@@ -1,6 +1,5 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {sendMessage} from '../../queries/messages';
-import {Alert} from 'react-native';
 
 interface SendMessageVariables {
   senderId: number;
@@ -8,6 +7,7 @@ interface SendMessageVariables {
   content: string;
   tempId: number;
   acceptModerationWarning?: boolean;
+  operationId?: string;
   from_id?: number;
   to_id?: number;
   read_at?: null;
@@ -22,6 +22,7 @@ export const useSendMessage = () => {
         to_id: variables.receiverId,
         content: variables.content,
         acceptModerationWarning: variables.acceptModerationWarning,
+        operationId: variables.operationId,
       });
     },
     // این متد قبل از mutationFn فراخوانی می‌شود و امکان optimistic update را می‌دهد
@@ -114,7 +115,6 @@ export const useSendMessage = () => {
         ['chat', newMsg.senderId, newMsg.receiverId],
         context?.previousChatData,
       );
-      Alert.alert('خطا', 'مشکلی در ارسال پیام پیش آمد.');
     },
     onSettled: (data, error, variables) => {
       // اطمینان حاصل کنید که کش برای این چت (صرف نظر از موفقیت یا خطا) تمیز است

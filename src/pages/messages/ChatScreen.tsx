@@ -8,10 +8,11 @@ import {
   Platform,
   Modal,
   ActionSheetIOS,
-  ActivityIndicator,
   Text,
 } from 'react-native';
 import MainLayout from '../../theme/MainLayout';
+import AppLoading from '../../components/AppLoading';
+import AppActionButton from '../../components/AppActionButton';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
 import {useAuth} from '../../context/AuthContext';
@@ -25,8 +26,8 @@ import ChatBubble from '../../components/message/ChatBubble';
 import {useModeratedSend} from '../../lib/useModeratedSend';
 import {useQueryClient} from '@tanstack/react-query';
 import {useChatMessages} from '../../api/mutations/messages/useChatMessages';
-import {useSuggestReply} from '../../api/mutations/assistant/aiAssistantHooks';
-import {requestReplySuggestionConsent} from '../../lib/requestReplySuggestionConsent';
+import {useSuggestReply, useRewriteChatMessage, useConversationSummary} from '../../api/mutations/assistant/aiAssistantHooks';
+import {requestReplySuggestionConsent, requestConversationSummaryConsent} from '../../lib/requestReplySuggestionConsent';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../../types/rootStackParamList';
 
@@ -63,6 +64,8 @@ const ChatScreen = ({route}: Props) => {
   const reportMutation = useReportMessage();
   const deleteMutation = useDeleteSingleMessage();
   const suggestReplyMutation = useSuggestReply();
+  const rewriteMessageMutation = useRewriteChatMessage();
+  const conversationSummaryMutation = useConversationSummary();
   const {socket} = useSocket();
 
   // ═══ DERIVED ═══
@@ -141,12 +144,21 @@ const ChatScreen = ({route}: Props) => {
 
   // ═══ SEND / EDIT ═══
   const proceedToSend = useCallback(
-    (text: string, acceptModerationWarning = false) => {
+    (
+      text: string,
+      acceptModerationWarning = false,
+      operationId?: string,
+    ) => {
       if (!authUser?.id) return;
 
       if (editingMessageId) {
         editMutation.mutate(
-          {messageId: editingMessageId, content: text, acceptModerationWarning},
+          {
+            messageId: editingMessageId,
+            content: text,
+            acceptModerationWarning,
+            operationId,
+          },
           {
             onSuccess: () => {
               setEditingMessageId(null);
@@ -164,7 +176,14 @@ const ChatScreen = ({route}: Props) => {
       } else {
         const tempId = Date.now() + Math.random();
         sendMutation.mutate(
-          {senderId: authUser.id, receiverId: userId, content: text, tempId, acceptModerationWarning},
+          {
+            senderId: authUser.id,
+            receiverId: userId,
+            content: text,
+            tempId,
+            acceptModerationWarning,
+            operationId,
+          },
           {
             onSuccess: () => setInputText(''),
             onError: (e: any) =>
@@ -243,6 +262,75 @@ const ChatScreen = ({route}: Props) => {
     showModal,
     hideModal,
   ]);
+
+  // Explicit tap sends only the user's current draft for rewriting.
+  // The result is inserted into the composer; normal moderated send is unchanged.
+  const handleRewriteDraft = useCallback(() => {
+    const source = inputText.trim();
+    if (!source || editingMessageId || !authUser?.id) return;
+    rewriteMessageMutation.mutate(
+      {targetUserId: userId, message: source},
+      {
+        onSuccess: (result: any) => {
+          const draft =
+            typeof result?.draft === 'string' ? result.draft.trim() : '';
+          if (!draft) {
+            showModal('بازنویسی آماده نشد', 'پاسخ معتبری دریافت نشد.', [
+              {text: 'باشه', onPress: hideModal},
+            ]);
+            return;
+          }
+          setInputText(draft);
+          if (result?.moderation?.severity === 'medium') {
+            showModal(
+              'پیش‌نویس نیازمند توجه است',
+              'متن بازنویسی شد، اما هنگام ارسال باید هشدار بررسی محتوا را طبق روال عادی تأیید کنی.',
+              [{text: 'باشه', onPress: hideModal}],
+            );
+          }
+        },
+        onError: (error: any) =>
+          showModal(
+            'بازنویسی انجام نشد',
+            error?.response?.data?.message ||
+              'بازنویسی یا بررسی ایمنی موقتاً در دسترس نیست.',
+            [{text: 'باشه', onPress: hideModal}],
+          ),
+      },
+    );
+  }, [
+    inputText,
+    editingMessageId,
+    authUser?.id,
+    userId,
+    rewriteMessageMutation,
+    showModal,
+    hideModal,
+  ]);
+
+
+  const handleConversationSummary = useCallback(() => {
+    requestConversationSummaryConsent({
+      showModal,
+      hideModal,
+      onConfirm: () => conversationSummaryMutation.mutate(userId, {
+        onSuccess: (result: any) => {
+          const text = result?.status === 'ready'
+            ? [
+                result.summary,
+                result.openQuestion ? `سؤال باز: ${result.openQuestion}` : '',
+                ...(result.nextTopics || []).map((topic: string) => `موضوع بعدی: ${topic}`),
+                ...(result.limitations || []),
+              ].filter(Boolean).join('\n')
+            : 'برای خلاصه‌سازی، پیام تأییدشده کافی در دسترس نیست.';
+          showModal('خلاصه مکالمه', text, [{text: 'باشه', onPress: hideModal}]);
+        },
+        onError: () => showModal('خلاصه مکالمه آماده نشد', 'لطفاً کمی بعد دوباره تلاش کنید.', [
+          {text: 'باشه', onPress: hideModal},
+        ]),
+      }),
+    });
+  }, [conversationSummaryMutation, userId, showModal, hideModal]);
 
   // ═══ DELETE ═══
   const handleDelete = useCallback(
@@ -374,6 +462,14 @@ const ChatScreen = ({route}: Props) => {
     <MainLayout>
       <View style={styles.header}>
         <GlobalText style={styles.headerText}>{nickname}</GlobalText>
+        <TouchableOpacity
+          onPress={handleConversationSummary}
+          disabled={conversationSummaryMutation.isPending}
+          style={{marginRight: 'auto', paddingHorizontal: 10, paddingVertical: 6}}>
+          <GlobalText style={{color: '#fff', fontSize: 13}}>
+            {conversationSummaryMutation.isPending ? 'در حال خلاصه‌سازی…' : 'خلاصه مکالمه ✨'}
+          </GlobalText>
+        </TouchableOpacity>
       </View>
 
       <FlatList
@@ -391,7 +487,7 @@ const ChatScreen = ({route}: Props) => {
           })
         }
         ListEmptyComponent={
-          isLoading ? <ActivityIndicator size="small" /> : (
+          isLoading ? <AppLoading size="small" /> : (
             <GlobalText style={styles.empty}>گفتگویی وجود ندارد.</GlobalText>
           )
         }
@@ -411,31 +507,36 @@ const ChatScreen = ({route}: Props) => {
             multiline
             textAlignVertical="center"
           />
-          <TouchableOpacity
+          <AppActionButton
             onPress={handleSuggestReply}
             style={styles.suggestBtn}
-            disabled={
-              !latestIncomingMessage ||
-              !!editingMessageId ||
-              checking ||
-              suggestReplyMutation.isPending
-            }>
-            {suggestReplyMutation.isPending ? (
-              <ActivityIndicator size="small" color="#4f46e5" />
-            ) : (
-              <GlobalText style={styles.suggestIcon}>✨</GlobalText>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
+            loading={suggestReplyMutation.isPending}
+            disabled={!latestIncomingMessage || !!editingMessageId || checking}
+            indicatorColor="#4f46e5"
+            indicatorSize="small"
+            accessibilityLabel="پیشنهاد پاسخ">
+            <GlobalText style={styles.suggestIcon}>✨</GlobalText>
+          </AppActionButton>
+          <AppActionButton
+            onPress={handleRewriteDraft}
+            style={styles.suggestBtn}
+            loading={rewriteMessageMutation.isPending}
+            disabled={!inputText.trim() || !!editingMessageId || checking}
+            indicatorColor="#4f46e5"
+            indicatorSize="small"
+            accessibilityLabel="بازنویسی محترمانه پیام">
+            <GlobalText style={styles.suggestIcon}>✍️</GlobalText>
+          </AppActionButton>
+          <AppActionButton
             onPress={handleSend}
             style={styles.sendBtn}
-            disabled={checking || !inputText.trim()}>
-            {checking ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <GlobalText style={styles.sendIcon}>📨</GlobalText>
-            )}
-          </TouchableOpacity>
+            loading={checking}
+            disabled={!inputText.trim()}
+            indicatorColor="#fff"
+            indicatorSize="small"
+            accessibilityLabel="ارسال پیام">
+            <GlobalText style={styles.sendIcon}>📨</GlobalText>
+          </AppActionButton>
         </View>
       </KeyboardAvoidingView>
 

@@ -2,13 +2,14 @@ import React from 'react';
 import {Image, StyleSheet} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from './AuthorizedImage';
 
 const Avatar = ({
   imageUrl,
   userGender,
 }: {
   imageUrl?: string | null;
-  userGender?: 'male' | 'female';
+  userGender?: string;
 }) => {
   const source = getUserAvatarSource({
     avatarUrl: imageUrl,
@@ -21,7 +22,7 @@ const Avatar = ({
       start={{x: 0, y: 0}}
       end={{x: 1, y: 1}}
       style={styles.gradientBorder}>
-      <Image source={source} style={styles.image} />
+      <AuthorizedImage source={source} style={styles.image} />
     </LinearGradient>
   );
 };

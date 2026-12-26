@@ -7,6 +7,7 @@ export const sendMessage = (body: {
   to_id: number;
   content: string;
   acceptModerationWarning?: boolean;
+  operationId?: string;
 }) =>
   fetchWithAuth('/messages', {
     method: 'POST',
@@ -16,6 +17,7 @@ export const sendMessage = (body: {
       ...(body.acceptModerationWarning === true
         ? {acceptModerationWarning: true}
         : {}),
+      ...(body.operationId ? {operationId: body.operationId} : {}),
     }),
   });
 
@@ -23,6 +25,7 @@ export const editMessage = (body: {
   messageId: number;
   content: string;
   acceptModerationWarning?: boolean;
+  operationId?: string;
 }) =>
   fetchWithAuth(`/messages/${body.messageId}`, {
     method: 'PATCH',
@@ -31,6 +34,7 @@ export const editMessage = (body: {
       ...(body.acceptModerationWarning === true
         ? {acceptModerationWarning: true}
         : {}),
+      ...(body.operationId ? {operationId: body.operationId} : {}),
     }),
   });
 

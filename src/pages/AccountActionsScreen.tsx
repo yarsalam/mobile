@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  ActivityIndicator,
 } from 'react-native';
 import MainLayout from '../theme/MainLayout';
 import SectionWithLine from '../components/SectionWithLine';
@@ -114,16 +113,18 @@ const AccountActionsScreen = () => {
                   disabled={loading}>
                   <GlobalText style={styles.cancelText}>انصراف</GlobalText>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.confirmButton]}
+                <CustomButton
+                  label="تأیید"
                   onPress={performAction}
-                  disabled={loading}>
-                  {loading ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <GlobalText style={styles.confirmText}>تأیید</GlobalText>
-                  )}
-                </TouchableOpacity>
+                  loading={loading}
+                  disabled={loading}
+                  style={[
+                    styles.modalButton,
+                    styles.confirmButton,
+                    {width: 'auto', paddingVertical: 12},
+                  ]}
+                  textStyle={styles.confirmText}
+                />
               </View>
             </View>
           </View>

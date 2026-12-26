@@ -1,12 +1,12 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {GroupedMessageDto} from '../../types/messageType';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../types/rootStackParamList';
 import {useToast} from '../context/ToastContext';
 import GlobalText from './GlobalText';
-import {API_BASE_URL} from '../config/api';
+import AuthorizedImage from './image/AuthorizedImage';
 
 interface Props {
   data: GroupedMessageDto;
@@ -50,17 +50,17 @@ const MessageItem: React.FC<Props> = ({data}) => {
   const unreadCount = isFree
     ? unreadFreeMessagesCount
     : unreadPaidMessagesCount;
-  const BASE_URL = API_BASE_URL;
 
   return (
     <TouchableOpacity
       onPress={handlePress}
       style={[styles.container, unread ? styles.unread : null]}>
       <View style={styles.left}>
-        <Image
-          source={{uri: `${BASE_URL}${avatar}?t=${Date.now()}`}}
-          style={styles.avatar}
-        />
+        {avatar ? (
+          <AuthorizedImage source={{uri: avatar}} style={styles.avatar} />
+        ) : (
+          <View style={styles.avatar} />
+        )}
         <View style={styles.info}>
           <GlobalText style={styles.name}>{name}</GlobalText>
           <GlobalText style={styles.snippet}>

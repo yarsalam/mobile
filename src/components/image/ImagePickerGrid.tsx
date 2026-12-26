@@ -9,36 +9,19 @@ import {
 
 type Props = {
   previewUrls: string[];
-  mainImage: string | null;
   onRemove: (index: number) => void;
-  onSelect: (url: string) => void;
 };
 
-const ImagePickerGrid: React.FC<Props> = ({
-  previewUrls,
-  mainImage,
-  onRemove,
-  onSelect,
-}) => {
+const ImagePickerGrid: React.FC<Props> = ({previewUrls, onRemove}) => {
   return (
     <View style={styles.grid}>
       {previewUrls.map((url, index) => (
-        <View key={index} style={styles.item}>
-          <Image source={{ uri: url }} style={styles.image} />
+        <View key={`${url}-${index}`} style={styles.item}>
+          <Image source={{uri: url}} style={styles.image} />
           <TouchableOpacity
             style={styles.removeButton}
-            onPress={() => onRemove(index)}
-          >
+            onPress={() => onRemove(index)}>
             <Text style={styles.removeText}>حذف</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.selectButton,
-              mainImage === url && styles.selected,
-            ]}
-            onPress={() => onSelect(url)}
-          >
-            <Text style={styles.selectText}>انتخاب اصلی</Text>
           </TouchableOpacity>
         </View>
       ))}
@@ -76,21 +59,6 @@ const styles = StyleSheet.create({
   removeText: {
     color: '#fff',
     fontSize: 10,
-  },
-  selectButton: {
-    position: 'absolute',
-    bottom: 2,
-    right: 2,
-    backgroundColor: 'green',
-    padding: 2,
-    borderRadius: 4,
-  },
-  selectText: {
-    color: '#fff',
-    fontSize: 10,
-  },
-  selected: {
-    backgroundColor: 'green',
   },
 });
 

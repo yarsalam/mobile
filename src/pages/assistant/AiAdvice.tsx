@@ -1,28 +1,100 @@
 import React from 'react';
-import {ScrollView, View, StyleSheet, ActivityIndicator} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import type {RootStackParamList} from '../../../types/rootStackParamList';
+import AppActionButton from '../../components/AppActionButton';
+import {useStartConversation} from '../../api/mutations/assistant/aiAssistantHooks';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import MainLayout from '../../theme/MainLayout';
+import AppLoading from '../../components/AppLoading';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
 import {useAdvice} from '../../api/mutations/assistant/aiAssistantHooks';
 import FeedbackWidget from '../../components/user/FeedbackWidget';
-// Text-derived OCEAN is explicitly consent-gated and never used as a Matching signal.
-import TextPersonalityAnalysisCard from '../../components/personality/TextPersonalityAnalysisCard';
 
 
 const AiAdvice = () => {
   const {theme} = useTheme();
-  const {data: advice, isLoading} = useAdvice();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const startConversation = useStartConversation();
+
+  const handlePlanningConversation = () => {
+    startConversation.mutate(
+      {
+        initialMessage:
+          'می‌خواهم درباره برنامه‌ها و هدف‌هایم با تو صحبت کنم. کمکم کن آن‌ها را بشناسم و بر اساس اهمیت، فوریت و شرایط واقعی‌ام اولویت‌بندی کنم. اگر اطلاعات کافی نداری، با یک سؤال شروع کن.',
+      },
+      {
+        onSuccess: conversation => {
+          navigation.navigate('AiChat', {convId: conversation.id});
+        },
+      },
+    );
+  };
+  const {data: advice, isLoading, isError} = useAdvice();
 
   if (isLoading)
-    return <ActivityIndicator size="large" style={{marginTop: 50}} />;
+    return <MainLayout><AppLoading size="large" style={{marginTop: 50}} /></MainLayout>;
 
   return (
     <MainLayout>
       <ScrollView contentContainerStyle={{padding: 16}}>
+        {isError && (
+          <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
+            <GlobalText style={styles.sectionTitle}>دریافت مشاوره ناموفق بود</GlobalText>
+            <GlobalText>
+              در حال حاضر امکان دریافت اطلاعات وجود ندارد. لطفاً اتصال اینترنت را بررسی و دوباره تلاش کنید.
+            </GlobalText>
+          </View>
+        )}
+
+        {advice && advice.generationStatus === 'unavailable' && (
+          <View style={[styles.card, styles.statusCard, {backgroundColor: theme.colors.card, borderColor: theme.colors.border}]}>
+            <GlobalText style={styles.sectionTitle}>تولید مشاوره هوشمند موقتاً در دسترس نیست</GlobalText>
+            <GlobalText>
+              اطلاعات وضعیت و پیشنهادهای پایه نمایش داده می‌شوند؛ اما متن‌های شخصی‌سازی‌شده توسط مدل در این پاسخ تولید نشده‌اند.
+            </GlobalText>
+          </View>
+        )}
+
+        {advice && advice.generationStatus === 'personalized' && (
+          <View style={[styles.card, styles.statusCard, {backgroundColor: theme.colors.card, borderColor: theme.colors.border}]}>
+            <GlobalText style={styles.sectionTitle}>مشاوره شخصی‌سازی‌شده آماده است</GlobalText>
+            <GlobalText>
+              متن راهنمایی‌ها با استفاده از اطلاعات معتبر و وضعیت فعلی شما تولید شده است.
+            </GlobalText>
+          </View>
+        )}
         <SectionWithLine text="مشاوره هوشمند" />
+
+        <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
+          <GlobalText style={styles.sectionTitle}>
+            درباره برنامه‌ها و هدف‌هایت صحبت کن
+          </GlobalText>
+          <GlobalText>
+            برنامه‌هایت را مطرح کن؛ دستیار با سؤال‌های تکمیلی کمک می‌کند
+            اولویت‌ها را مشخص کنی و برای قدم بعدی تصمیم بگیری.
+          </GlobalText>
+          <AppActionButton
+            onPress={handlePlanningConversation}
+            loading={startConversation.isPending}
+            disabled={startConversation.isPending}
+            accessibilityLabel="شروع گفتگوی مشاوره و اولویت‌بندی"
+            style={{marginTop: 14, backgroundColor: theme.colors.primary}}
+            indicatorColor="#fff">
+            <GlobalText style={{color: '#fff'}}>
+              شروع گفتگوی مشاوره
+            </GlobalText>
+          </AppActionButton>
+          {startConversation.isError && (
+            <GlobalText style={{marginTop: 10, color: '#c62828'}}>
+              شروع گفتگو ناموفق بود. اتصال را بررسی و دوباره تلاش کن.
+            </GlobalText>
+          )}
+        </View>
         <FeedbackWidget feature="assistant" context="guidance_123" />
-        <TextPersonalityAnalysisCard />
         {/* خلاصه */}
         <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
           <GlobalText style={styles.sectionTitle}>خلاصه وضعیت</GlobalText>
@@ -33,7 +105,11 @@ const AiAdvice = () => {
 
         {/* مشکلات اصلی */}
         <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
-          <GlobalText style={styles.sectionTitle}>مشکلات اصلی</GlobalText>
+          <GlobalText style={styles.sectionTitle}>
+              {advice?.generationStatus === 'personalized'
+                ? 'مشکلات و تحلیل دستیار'
+                : 'مشکلات شناسایی‌شده'}
+            </GlobalText>
           {advice?.topProblems.map((p: any, i: number) => (
             <View key={i} style={styles.problemItem}>
               <GlobalText style={styles.problemDesc}>
@@ -47,7 +123,11 @@ const AiAdvice = () => {
         {/* راهنمایی بعدی */}
         {advice?.nextGuidance && (
           <View style={[styles.card, {backgroundColor: '#e6f7ff'}]}>
-            <GlobalText style={styles.sectionTitle}>راهنمایی ویژه</GlobalText>
+            <GlobalText style={styles.sectionTitle}>
+              {advice?.generationStatus === 'personalized'
+                ? 'راهنمایی شخصی‌سازی‌شده'
+                : 'راهنمایی پایه'}
+            </GlobalText>
             <GlobalText style={styles.guidanceMessage}>
               {advice.nextGuidance.message}
             </GlobalText>
@@ -59,10 +139,59 @@ const AiAdvice = () => {
           </View>
         )}
 
+        {/* داده‌های شخصیت فقط با رضایت مستقل همان منبع در راهنمایی شخصی کاربر نمایش داده می‌شوند. */}
+        {advice?.personalityGuidance?.enabled && (
+          <View style={[styles.card, {backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border}]}>
+            <GlobalText style={styles.sectionTitle}>شخصیت‌شناسی در راهنمایی دستیار</GlobalText>
+            <GlobalText>
+              منابع زیر با رضایت فعال شما برای شخصی‌سازی راهنمایی خودتان در نظر گرفته شده‌اند:
+            </GlobalText>
+            {advice.personalityGuidance.sources.map((source: any) => (
+              <View key={source.source} style={styles.step}>
+                <GlobalText style={{fontWeight: 'bold'}}>
+                  {source.source === 'bfi-29-fa'
+                    ? 'پرسش‌نامه BFI-29'
+                    : 'تحلیل نوشته‌های خودتان (OCEAN)'}
+                </GlobalText>
+                {source.assessed && source.scores ? (
+                  Object.entries(source.scores).map(([axis, score]) => (
+                    <GlobalText key={axis}>
+                      {({
+                        openness: 'گشودگی به تجربه',
+                        conscientiousness: 'وظیفه‌شناسی',
+                        extraversion: 'برون‌گرایی',
+                        agreeableness: 'توافق‌پذیری',
+                        neuroticism: 'روان‌رنجورخویی',
+                      } as Record<string, string>)[axis] ?? axis}: {Number(score).toFixed(2)} از {source.scale.maximum}
+                    </GlobalText>
+                  ))
+                ) : (
+                  <GlobalText>رضایت فعال است؛ برای اثرگذاری در راهنمایی، ارزیابی این منبع را تکمیل کنید.</GlobalText>
+                )}
+                <GlobalText style={styles.stepImpact}>
+                  {source.source === 'bfi-29-fa'
+                    ? 'نتیجه کمکی و اعتبارسنجی‌نشده است.'
+                    : 'برآورد متنی کالیبره‌نشده است.'}
+                </GlobalText>
+              </View>
+            ))}
+            {advice.personalityGuidance.note ? (
+              <GlobalText style={styles.stepImpact}>{advice.personalityGuidance.note}</GlobalText>
+            ) : null}
+            <GlobalText style={styles.stepImpact}>
+              این نمایش فقط برای راهنمایی خود شماست و به‌تنهایی رضایت استفاده در Matching را فعال نمی‌کند.
+            </GlobalText>
+          </View>
+        )}
+
         {/* برنامه رشد */}
         {advice?.optimizationPlan && (
           <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
-            <GlobalText style={styles.sectionTitle}>برنامه رشد</GlobalText>
+            <GlobalText style={styles.sectionTitle}>
+              {advice?.generationStatus === 'personalized'
+                ? 'برنامه رشد پیشنهادی دستیار'
+                : 'گام‌های پیشنهادی پایه'}
+            </GlobalText>
             <GlobalText>
               زمان تخمینی تا فاز بعدی:{' '}
               {advice.optimizationPlan.estimatedTimeToNextPhase}
@@ -89,6 +218,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     marginBottom: 16,
+  },
+  statusCard: {
+    borderWidth: 1,
   },
   sectionTitle: {
     fontSize: 18,

@@ -28,6 +28,7 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({isVisible, onClose}) => {
   const {theme} = useTheme();
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     Animated.timing(translateX, {
@@ -95,11 +96,18 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({isVisible, onClose}) => {
       {/* 🔴 Confirm Logout Modal */}
       <ConfirmLogoutModal
         visible={showLogoutModal}
+        loading={isLoggingOut}
         onCancel={() => setShowLogoutModal(false)}
         onConfirm={async () => {
-          await logout();
-          setShowLogoutModal(false);
-          onClose();
+          if (isLoggingOut) return;
+          setIsLoggingOut(true);
+          try {
+            await logout();
+            setShowLogoutModal(false);
+            onClose();
+          } finally {
+            setIsLoggingOut(false);
+          }
         }}
       />
     </>

@@ -2,6 +2,7 @@ import React from 'react';
 import {Modal, View, StyleSheet, TouchableOpacity} from 'react-native';
 import GlobalText from '../GlobalText';
 import {useTheme} from '../../context/MainContext';
+import AppActionButton from '../AppActionButton';
 
 interface Props {
   visible: boolean;
@@ -41,18 +42,21 @@ const ConfirmLogoutModal: React.FC<Props> = ({
 
           {/* دکمه‌ها */}
           <View style={styles.actions}>
-            <TouchableOpacity onPress={onCancel} style={styles.cancel}>
+            <TouchableOpacity
+              onPress={onCancel}
+              style={styles.cancel}
+              disabled={loading}>
               <GlobalText>انصراف</GlobalText>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <AppActionButton
               onPress={onConfirm}
               style={styles.confirm}
-              disabled={loading}>
-              <GlobalText style={{color: '#fff'}}>
-                {loading ? 'در حال خروج...' : 'خروج'}
-              </GlobalText>
-            </TouchableOpacity>
+              loading={loading}
+              accessibilityLabel="خروج از حساب"
+              indicatorColor="#fff">
+              <GlobalText style={{color: '#fff'}}>خروج</GlobalText>
+            </AppActionButton>
           </View>
         </View>
       </View>

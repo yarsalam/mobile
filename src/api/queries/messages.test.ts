@@ -18,6 +18,7 @@ describe('sendMessage moderation acknowledgement', () => {
       to_id: 8,
       content: 'متن پیام',
       acceptModerationWarning: true,
+      operationId: 'send-operation-1',
     });
 
     expect(mockedFetch).toHaveBeenCalledWith('/messages', {
@@ -26,6 +27,7 @@ describe('sendMessage moderation acknowledgement', () => {
         to_id: 8,
         content: 'متن پیام',
         acceptModerationWarning: true,
+        operationId: 'send-operation-1',
       }),
     });
   });
@@ -44,6 +46,7 @@ describe('sendMessage moderation acknowledgement', () => {
       messageId: 19,
       content: 'متن ویرایش‌شده',
       acceptModerationWarning: true,
+      operationId: 'edit-operation-1',
     });
 
     expect(mockedFetch).toHaveBeenCalledWith('/messages/19', {
@@ -51,6 +54,7 @@ describe('sendMessage moderation acknowledgement', () => {
       body: JSON.stringify({
         content: 'متن ویرایش‌شده',
         acceptModerationWarning: true,
+        operationId: 'edit-operation-1',
       }),
     });
   });

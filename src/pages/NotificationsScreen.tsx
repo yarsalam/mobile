@@ -1,11 +1,11 @@
 import React, {useCallback} from 'react';
 import {
-  FlatList, StyleSheet,
-  ActivityIndicator, View,
+  FlatList, StyleSheet, View,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import MainLayout from '../theme/MainLayout';
 import GlobalText from '../components/GlobalText';
+import AppLoading from '../components/AppLoading';
 import {useTheme} from '../context/MainContext';
 import {
   useSystemNotifications,
@@ -23,7 +23,7 @@ const TYPE_CONFIG: Record<string, {icon: string; color: string; label: string}> 
 
 const NotificationsScreen = () => {
   const {theme} = useTheme();
-  const {data: notifications = [], isLoading, isError, refetch} = useSystemNotifications();
+  const {data: notifications = [], isLoading, isRefetching, isError, refetch} = useSystemNotifications();
   const {mutate: markAllRead} = useMarkSystemRead();
 
   useFocusEffect(
@@ -80,9 +80,9 @@ const NotificationsScreen = () => {
         </GlobalText>
       </View>
 
-      {isLoading ? (
-        <ActivityIndicator size="large" style={{marginTop: 40}} color={theme.colors.secondary} />
-      ) : isError ? (
+      {isLoading && notifications.length === 0 ? (
+        <AppLoading size="large" style={{marginTop: 40}} color={theme.colors.secondary} />
+      ) : isError && notifications.length === 0 ? (
         <View style={styles.empty}>
           <GlobalText style={styles.emptyIcon}>⚠️</GlobalText>
           <GlobalText style={styles.emptyHint}>خطا در بارگذاری</GlobalText>
@@ -103,7 +103,7 @@ const NotificationsScreen = () => {
           keyExtractor={item => item.id.toString()}
           renderItem={renderItem}
           contentContainerStyle={{padding: 16, gap: 10}}
-          refreshing={isLoading}
+          refreshing={isRefetching}
           onRefresh={refetch}
         />
       )}

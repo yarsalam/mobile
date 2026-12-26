@@ -193,6 +193,36 @@ const darkTheme: AppTheme = {
   iconStyle: 'light',
 };
 
+const metallicNavy: AppTheme = {
+  name: 'سرمه‌ای متالیک',
+  backgroundGradient: [
+    '#07152F',
+    '#102B55',
+    '#0A1B38',
+    '#061329',
+  ],
+  colors: {
+    userCardGradient: ['#294A78', '#142B4D'],
+    headerBackground: '#0A1B38',
+    background: '#0B1C39',
+    text: '#F1F5FC',
+    border: '#49658C',
+    primary: '#5B9BEB',
+    secondary: '#55DDF5',
+    card: '#193456',
+    textBackground: '#10233F',
+    dropdownBackground: '#10233F',
+    optionBackground: '#203C60',
+    disabledBackground: '#15243A',
+    disabledText: '#788BA6',
+    arrowColor: '#C4D8F2',
+  },
+  fonts: { primary: 'IRANSans' },
+  iconStyle: 'light',
+};
+
+
+
 export const allThemes: AppTheme[] = [
   blueGradient,
   navySolid,
@@ -201,4 +231,5 @@ export const allThemes: AppTheme[] = [
   pinkSolid,
   lightTheme,
   darkTheme,
+	metallicNavy,
 ];

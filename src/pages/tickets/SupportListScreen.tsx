@@ -48,7 +48,7 @@ const SupportListScreen = () => {
   const {user} = useAuth();
   const {theme} = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {data: tickets, isLoading, refetch} = useTicketsList(user?.id);
+  const {data: tickets, isRefetching, refetch} = useTicketsList(user?.id);
   const styles = getStyles(theme);
 
   const renderItem = ({item}: any) => {
@@ -122,7 +122,7 @@ const SupportListScreen = () => {
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={() => { void refetch(); }} />
+          <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} />
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>

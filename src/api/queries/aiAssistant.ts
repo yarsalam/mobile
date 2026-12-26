@@ -16,6 +16,15 @@ export const sendMessage = (convId: number, message: string) =>
     body: JSON.stringify({message}),
   });
 
+export const retryAssistantMessage = (
+  convId: number,
+  messageId: number,
+) =>
+  fetchWithAuth(
+    `${BASE}/conversations/${convId}/messages/${messageId}/retry`,
+    {method: 'POST'},
+  );
+
 export const fetchAdvice = () => fetchWithAuth(`${BASE}/advice`);
 export const fetchGuidance = () => fetchWithAuth(`${BASE}/guidance`);
 export const fetchOptimizationPlan = () => fetchWithAuth(`${BASE}/optimization-plan`);
@@ -34,4 +43,32 @@ export const fetchSuggestReply = (
   fetchWithAuth(`${BASE}/suggest-reply`, {
     method: 'POST',
     body: JSON.stringify({convId, targetUserId, message}),
+  });
+
+export const rewriteChatMessage = (targetUserId: number, message: string) =>
+  fetchWithAuth(`${BASE}/rewrite-message`, {
+    method: 'POST',
+    body: JSON.stringify({targetUserId, message}),
+  });
+
+
+// AI-024: public profile explanation; backend derives viewer identity from JWT.
+export const fetchProfileExplanation = (targetUserId: number) =>
+  fetchWithAuth(`${BASE}/profile-explanation`, {
+    method: 'POST',
+    body: JSON.stringify({targetUserId}),
+  });
+
+// AI-026: evidence-limited comparison of visible profile attributes.
+export const fetchCompatibilityExplanation = (targetUserId: number) =>
+  fetchWithAuth(`${BASE}/compatibility-explanation`, {
+    method: 'POST',
+    body: JSON.stringify({targetUserId}),
+  });
+
+// AI-025: summarize approved messages visible to both chat participants.
+export const fetchConversationSummary = (targetUserId: number) =>
+  fetchWithAuth(`${BASE}/conversation-summary`, {
+    method: 'POST',
+    body: JSON.stringify({targetUserId}),
   });

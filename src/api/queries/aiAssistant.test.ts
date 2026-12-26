@@ -1,5 +1,11 @@
 import {fetchWithAuth} from '../../lib/fetchWithAuth';
-import {fetchSuggestReply} from './aiAssistant';
+import {
+  fetchSuggestReply,
+  retryAssistantMessage,
+  fetchProfileExplanation,
+  fetchCompatibilityExplanation,
+  fetchConversationSummary,
+} from './aiAssistant';
 
 jest.mock('../../lib/fetchWithAuth', () => ({
   fetchWithAuth: jest.fn(),
@@ -36,6 +42,54 @@ describe('fetchSuggestReply', () => {
         targetUserId: undefined,
         message: 'یک پیام برای دستیار',
       }),
+    });
+  });
+});
+
+
+describe('retryAssistantMessage', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedFetch.mockResolvedValue({message: 'پاسخ مجدد'} as any);
+  });
+
+  it('retries the existing persisted user message without posting its content again', async () => {
+    await retryAssistantMessage(12, 345);
+
+    expect(mockedFetch).toHaveBeenCalledWith(
+      '/ai-assistant/conversations/12/messages/345/retry',
+      {method: 'POST'},
+    );
+  });
+});
+
+describe('AI product feature API contracts', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedFetch.mockResolvedValue({status: 'ready'} as any);
+  });
+
+  it('requests profile explanation for the selected target user', async () => {
+    await fetchProfileExplanation(27);
+    expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/profile-explanation', {
+      method: 'POST',
+      body: JSON.stringify({targetUserId: 27}),
+    });
+  });
+
+  it('requests compatibility explanation for the selected target user', async () => {
+    await fetchCompatibilityExplanation(28);
+    expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/compatibility-explanation', {
+      method: 'POST',
+      body: JSON.stringify({targetUserId: 28}),
+    });
+  });
+
+  it('requests a summary for the current conversation peer', async () => {
+    await fetchConversationSummary(29);
+    expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/conversation-summary', {
+      method: 'POST',
+      body: JSON.stringify({targetUserId: 29}),
     });
   });
 });

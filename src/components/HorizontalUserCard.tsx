@@ -4,6 +4,7 @@ import GlobalText from './GlobalText';
 import { useTheme } from '../context/MainContext';
 import { getAgeFromShamsiBirthYear } from '../utils/getShamsiYear';
 import { getUserAvatarSource } from '../utils/imageUtils';
+import AuthorizedImage from './image/AuthorizedImage';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -12,8 +13,6 @@ interface HorizontalUserCardProps {
   onPress: () => void;
 }
 
-const PLACEHOLDER_AVATAR = require('../assets/img/man_avt.png');
-
 const HorizontalUserCard: React.FC<HorizontalUserCardProps> = ({ user, onPress }) => {
   const { theme } = useTheme();
 
@@ -21,9 +20,10 @@ const HorizontalUserCard: React.FC<HorizontalUserCardProps> = ({ user, onPress }
   const safeUser = user || {};
   const age = safeUser.birth_year ? getAgeFromShamsiBirthYear(safeUser.birth_year) : null;
   const mainImage = safeUser.userImages?.find((img: any) => img.isMain) || safeUser.userImages?.[0];
-  const avatarSource = mainImage?.url
-    ? getUserAvatarSource({ avatarUrl: mainImage.url, gender: safeUser.gender })
-    : PLACEHOLDER_AVATAR;
+  const avatarSource = getUserAvatarSource({
+    avatarUrl: mainImage?.url ?? null,
+    gender: safeUser.gender,
+  });
 
   // اگر حتی safeUser هم بی‌مقدار باشد، نام پیش‌فرض نمایش بده
   const nickname = safeUser.nickname || 'کاربر';
@@ -36,7 +36,7 @@ const HorizontalUserCard: React.FC<HorizontalUserCardProps> = ({ user, onPress }
       style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
       activeOpacity={0.8}
     >
-      <Image source={avatarSource} style={styles.image} />
+      <AuthorizedImage source={avatarSource} style={styles.image} />
       <View style={styles.infoContainer}>
         <GlobalText style={styles.name}>{nickname}</GlobalText>
         {age && <GlobalText style={styles.detail}>{age} ساله</GlobalText>}

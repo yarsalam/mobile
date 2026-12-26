@@ -22,17 +22,30 @@ export function useRegisterStep1Mutation() {
       navigation.navigate('SelectChannel');
     },
     onError: err => {
-      const errorMessage = err?.message || '';
+      const apiError = err as Error & {
+        status?: number;
+        code?: string;
+      };
+      const errorMessage = apiError?.message || 'خطا در ارتباط با سرور';
+
       if (
-        err.message === 'این شماره قبلاً ثبت‌نام کرده.' ||
-        (err as {code?: string}).code === 'EXISTING_USER'
+        apiError.status === 409 &&
+        (apiError.code === 'EXISTING_USER' ||
+          apiError.message === 'این شماره قبلاً ثبت‌نام کرده.')
       ) {
-        showToast('این شماره ثبت شده است. از طریق فرم زیر وارد شوید', 'error');
+        showToast('این شماره قبلاً ثبت شده است. از طریق فرم ورود وارد شوید.', 'error');
+        navigation.navigate('Login', {error: 'USER_EXISTS'});
+        return;
+      }
 
-        navigation.navigate('Login', {
-          error: 'USER_EXISTS',
-        });
-
+      if (
+        apiError.status === 409 &&
+        apiError.code === 'REGISTRATION_CONFLICT'
+      ) {
+        showToast(
+          'ثبت‌نام این شماره هم‌زمان در حال انجام است. لطفاً کمی بعد دوباره تلاش کنید.',
+          'error',
+        );
         return;
       }
 

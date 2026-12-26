@@ -37,3 +37,20 @@ export function requestReplySuggestionConsent({
     ],
   );
 }
+
+
+/** Consent specifically for sending up to 20 approved chat messages for a summary. */
+export function requestConversationSummaryConsent({
+  showModal,
+  hideModal,
+  onConfirm,
+}: ReplySuggestionConsentHandlers): void {
+  showModal(
+    'تأیید خلاصه‌سازی مکالمه با هوش مصنوعی',
+    'برای تهیه خلاصه، سؤال باز و موضوع‌های پیشنهادی، حداکثر ۲۰ پیام تأییدشده همین گفتگو به سرویس هوش مصنوعی بیرونیِ پیکربندی‌شده ارسال و پردازش می‌شود. اگر موافق نیستید، انصراف را بزنید.',
+    [
+      {text: 'انصراف', style: 'cancel', onPress: hideModal},
+      {text: 'تأیید و خلاصه‌سازی', onPress: () => { hideModal(); onConfirm(); }},
+    ],
+  );
+}

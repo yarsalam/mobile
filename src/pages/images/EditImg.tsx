@@ -1,4 +1,5 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {
   View,
   TouchableOpacity,
@@ -8,7 +9,7 @@ import {
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {useAuth} from '../../context/AuthContext';
-import {useImageContext} from '../../context/ImageContext';
+import {useImageContext, Image as UserImage} from '../../context/ImageContext';
 import CustomButton from '../../components/CustomButtonProps';
 import {useToast} from '../../context/ToastContext';
 import MainLayout from '../../theme/MainLayout';
@@ -16,12 +17,13 @@ import SectionWithLine from '../../components/SectionWithLine';
 import {useTheme} from '../../context/MainContext';
 import GlobalText from '../../components/GlobalText';
 import Avatar from '../../components/image/Avatar';
+import AuthorizedImage from '../../components/image/AuthorizedImage';
 import ImagePickerGrid from '../../components/image/ImagePickerGrid';
 import ImageSlider from '../../components/image/ImageSlider';
 import ConfirmModal from '../../components/image/ConfirmModal';
 import {useVerificationStatus} from '../../api/mutations/verification/useVerification';
-import {useNavigation} from '@react-navigation/native';
 import {API_BASE_URL} from '../../config/api';
+import ImageVisibilityControl from '../../components/image/ImageVisibilityControl';
 
 const EditImg = () => {
   const {user} = useAuth();
@@ -29,49 +31,109 @@ const EditImg = () => {
   const styles = getStyles(theme);
   const {showToast} = useToast();
   const navigation = useNavigation();
-  const {images, refetch, uploadImage, deleteImage, setMainImage} =
-    useImageContext();
+  const {
+    images,
+    refetch,
+    uploadImage,
+    deleteImage,
+    setMainImage,
+    updateImageVisibility,
+  } = useImageContext();
+  useFocusEffect(
+    useCallback(() => {
+      void refetch();
+    }, [refetch]),
+  );
   const {data: verificationData} = useVerificationStatus();
   const isVerified = verificationData?.verified;
 
   const fullImages = useMemo(
     () =>
-      images.map(img => ({
-        ...img,
-        url: img.url?.startsWith('http')
-          ? img.url
-          : `${API_BASE_URL}${img.url}?t=${Date.now()}`,
-      })),
+      images
+        .filter(
+          img =>
+            img.approved === true &&
+            img.moderationStatus === 'approved',
+        )
+        .map(img => ({
+          ...img,
+          url: img.url?.startsWith('http')
+            ? img.url
+            : `${API_BASE_URL}${img.url}?t=${Date.now()}`,
+        })),
     [images],
   );
 
+  const pendingImages = images.filter(
+    img =>
+      img.approved !== true ||
+      img.moderationStatus !== 'approved',
+  );
+
+  const approvedMainImage = images.find(
+    img =>
+      img.isMain &&
+      img.approved === true &&
+      img.moderationStatus === 'approved',
+  );
+
+  const mainImageUrl = approvedMainImage
+    ? approvedMainImage.url?.startsWith('http')
+      ? approvedMainImage.url
+      : `${API_BASE_URL}${approvedMainImage.url}?t=${Date.now()}`
+    : null;
+
   const [selectedFiles, setSelectedFiles] = useState<any[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
-  const [mainImageUrl, setMainImageUrl] = useState<string | null>(null);
   const [isSliderOpen, setIsSliderOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [remainingCount, setRemainingCount] = useState(0);
+  const [savingVisibilityImageId, setSavingVisibilityImageId] = useState<number | null>(null);
 
   // مودال‌ها
   const [confirmPickVisible, setConfirmPickVisible] = useState(false);
   const [confirmMainVisible, setConfirmMainVisible] = useState(false);
   const [confirmDeleteVisible, setConfirmDeleteVisible] = useState(false); // ← جدید
-  const [pendingMainUrl, setPendingMainUrl] = useState<string | null>(null);
+  const [pendingMainImage, setPendingMainImage] = useState<UserImage | null>(null);
   const [pendingDeleteImg, setPendingDeleteImg] = useState<any | null>(null); // ← جدید
 
-  // ─── مودال قبل از آپلود: بپرس عکس اصلی انتخاب شده؟ ───────────────────────
-  const [confirmUploadVisible, setConfirmUploadVisible] = useState(false); // ← جدید
+  const handleVisibilityChange = async (
+    img: UserImage,
+    visibility: 'private' | 'public' | 'chat_contacts',
+  ) => {
+			if (
+				!img.filename?.trim() ||
+				savingVisibilityImageId !== null ||
+				img.visibility === visibility
+			) {
+				return;
+			}
 
-  useEffect(() => {
-    const main = images.find(img => img.isMain);
-    setMainImageUrl(
-      main
-        ? main.url?.startsWith('http')
-          ? main.url
-          : `${API_BASE_URL}${main.url}?t=${Date.now()}`
-        : null,
-    );
-  }, [images]);
+    setSavingVisibilityImageId(img.id);
+    try {
+      await updateImageVisibility.mutateAsync({
+        filename: img.filename,
+        visibility,
+      });
+    } catch {
+      // The mutation already reports the failure through the shared toast.
+    } finally {
+      setSavingVisibilityImageId(null);
+    }
+  };
+
+  const renderVisibilityControl = (img: UserImage) => (
+    <ImageVisibilityControl
+      visibility={img.visibility}
+      disabled={
+        savingVisibilityImageId !== null ||
+        updateImageVisibility.isPending
+      }
+      onChange={visibility => {
+        void handleVisibilityChange(img, visibility);
+      }}
+    />
+  );
 
   const handlePickImages = () => {
     if (images.length >= 3) {
@@ -102,78 +164,61 @@ const EditImg = () => {
     );
   };
 
-  // ← وقتی آپلود زده میشه، اول بپرس عکس اصلی انتخاب کردی؟
   const handleUploadPress = () => {
     if (selectedFiles.length === 0) {
       showToast('هیچ تصویری انتخاب نکرده‌اید.');
       return;
     }
-    const allUrls = [...images.map(i => i.url), ...previewUrls];
-    const hasMain =
-      mainImageUrl &&
-      allUrls.some(
-        u =>
-          u === mainImageUrl ||
-          `${API_BASE_URL}${u}` === mainImageUrl?.split('?')[0],
-      );
-
-    if (!hasMain) {
-      // بپرس می‌خوای عکس اصلی انتخاب کنی؟
-      setConfirmUploadVisible(true);
-    } else {
-      doUpload();
-    }
+    void doUpload();
   };
 
   const doUpload = async () => {
-    setConfirmUploadVisible(false);
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
         const file = selectedFiles[i];
-        const isMain = previewUrls[i] === mainImageUrl;
         const formData = new FormData();
         formData.append('file', {
           uri: file.uri,
-          name: file.fileName,
-          type: file.type,
-        });
-        formData.append('phone', user?.phone ?? '');
-        formData.append('isMain', isMain.toString());
+          name: file.fileName || `upload-${Date.now()}-${i}.jpg`,
+          type: file.type || 'image/jpeg',
+        } as any);
         await uploadImage.mutateAsync(formData);
       }
       setSelectedFiles([]);
       setPreviewUrls([]);
-      setMainImageUrl(null);
-      refetch();
-      showToast('تصاویر با موفقیت آپلود شدند', 'success');
+      await refetch();
+      showToast(
+        'تصاویر بارگذاری شدند و پس از تأیید moderation قابل نمایش خواهند بود',
+        'success',
+      );
     } catch {
       showToast('آپلود ناموفق بود', 'error');
     }
   };
 
   const handleRemovePreview = (index: number) => {
-    if (mainImageUrl === previewUrls[index]) setMainImageUrl(null);
     setPreviewUrls(prev => prev.filter((_, i) => i !== index));
     setSelectedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleSelectMainImage = (url: string) => {
-    setPendingMainUrl(url);
+  const handleSelectMainImage = (img: UserImage) => {
+    if (
+      img.approved !== true ||
+      img.moderationStatus !== 'approved' ||
+      !Number.isInteger(img.id)
+    ) {
+      showToast('فقط تصاویر تأییدشده را می‌توان تصویر اصلی کرد', 'error');
+      return;
+    }
+    setPendingMainImage(img);
     setConfirmMainVisible(true);
   };
 
   const confirmSetMainImage = () => {
-    if (!pendingMainUrl) return;
-    setMainImageUrl(pendingMainUrl);
-    const isFromGallery = images.some(
-      img => `${API_BASE_URL}${img.url}` === pendingMainUrl.split('?')[0],
-    );
-    if (isFromGallery) {
-      const clean = pendingMainUrl.replace(API_BASE_URL, '').split('?')[0];
-      setMainImage.mutate(clean);
-    }
+    if (!pendingMainImage) return;
+    setMainImage.mutate(pendingMainImage.id);
     setConfirmMainVisible(false);
-    setPendingMainUrl(null);
+    setPendingMainImage(null);
   };
 
   // ← حذف عکس با مودال تأیید
@@ -186,13 +231,19 @@ const EditImg = () => {
     if (!pendingDeleteImg) return;
     setConfirmDeleteVisible(false);
     try {
-      await deleteImage.mutateAsync({filename: pendingDeleteImg.filename});
-      if (pendingDeleteImg.isMain) {
-        setMainImageUrl(null);
-        showToast('تصویر اصلی حذف شد', 'info');
-      } else {
-        showToast('تصویر حذف شد', 'success');
-      }
+      const replacement = pendingDeleteImg.isMain
+        ? images.find(
+            img =>
+              img.id !== pendingDeleteImg.id &&
+              img.approved === true &&
+              img.moderationStatus === 'approved',
+          )
+        : undefined;
+
+      await deleteImage.mutateAsync({
+        filename: pendingDeleteImg.filename,
+        newMainImageId: replacement?.id ?? null,
+      });
       await refetch();
     } catch {
       showToast('خطا در حذف تصویر', 'error');
@@ -219,27 +270,15 @@ const EditImg = () => {
       <ConfirmModal
         visible={confirmMainVisible}
         title="تأیید عکس اصلی"
-        message="این عکس به عنوان تصویر اصلی پروفایل انتخاب می‌شود."
+        message="این تصویر تأییدشده به عنوان تصویر اصلی پروفایل انتخاب می‌شود."
         cancelText="انصراف"
         confirmText="تأیید"
         confirmColor="#10b981"
         onCancel={() => {
           setConfirmMainVisible(false);
-          setPendingMainUrl(null);
+          setPendingMainImage(null);
         }}
         onConfirm={confirmSetMainImage}
-      />
-
-      {/* ← مودال آپلود بدون عکس اصلی */}
-      <ConfirmModal
-        visible={confirmUploadVisible}
-        title="عکس اصلی انتخاب نشده"
-        message="می‌خواهید یکی از عکس‌ها را به عنوان عکس اصلی انتخاب کنید؟"
-        cancelText="نه، آپلود کن"
-        confirmText="بله، انتخاب می‌کنم"
-        confirmColor="#3b82f6"
-        onCancel={doUpload} // ← بدون عکس اصلی آپلود کن
-        onConfirm={() => setConfirmUploadVisible(false)} // ← برگرد انتخاب کنه
       />
 
       {/* ← مودال تأیید حذف */}
@@ -260,46 +299,82 @@ const EditImg = () => {
       <SectionWithLine text="ویرایش عکس پروفایل" />
 
       {/* ─── بخش بالا: آواتار + انتخاب + پیش‌نمایش ─────────────────────────── */}
-      <View style={styles.topSection}>
+     <View style={styles.topSection}>
+  <Avatar
+    imageUrl={mainImageUrl}
+    userGender={user?.gender as any}
+  />
+
+  {images.length < 3 && (
+    <CustomButton
+      gradient
+      label="انتخاب تصاویر"
+      style={styles.button}
+      onPress={handlePickImages}
+    />
+  )}
+</View>
         {/* آواتار — fix: object پاس بده */}
-        <Avatar
-          imageUrl={mainImageUrl} // ← mainImageUrl که string هست
-          userGender={user?.gender as any} // ← gender کاربر
-        />
 
-        {images.length < 3 && (
-          <CustomButton
-            gradient
-            label="انتخاب تصاویر"
-            style={styles.button}
-            onPress={handlePickImages}
-          />
-        )}
-
-        {previewUrls.length > 0 && (
-          <>
-            <ImagePickerGrid
-              previewUrls={previewUrls}
-              mainImage={mainImageUrl}
-              onRemove={handleRemovePreview}
-              onSelect={handleSelectMainImage}
-            />
-            <CustomButton
-              gradient
-              label={uploadImage.isPending ? 'در حال آپلود...' : 'آپلود تصاویر'}
-              onPress={handleUploadPress} // ← اینجا عوض شد
-              loading={uploadImage.isPending}
-              disabled={uploadImage.isPending}
-              style={styles.button}
-            />
-          </>
-        )}
-      </View>
 
       {/* ─── گالری و verification: فقط اسکرول این بخش ──────────────────────── */}
       <ScrollView
         style={styles.bottomScroll}
         showsVerticalScrollIndicator={false}>
+{previewUrls.length > 0 && (
+  <View style={{paddingHorizontal: 16, marginTop: 12}}>
+    <SectionWithLine text="پیش‌نمایش تصاویر انتخاب‌شده" />
+
+    <ImagePickerGrid
+      previewUrls={previewUrls}
+      onRemove={handleRemovePreview}
+    />
+
+    <CustomButton
+      gradient
+      label={
+        uploadImage.isPending
+          ? 'در حال آپلود...'
+          : 'آپلود تصاویر'
+      }
+      onPress={handleUploadPress}
+      loading={uploadImage.isPending}
+      disabled={uploadImage.isPending}
+      style={styles.button}
+    />
+  </View>
+)}
+
+        {pendingImages.length > 0 && (
+          <View style={{paddingHorizontal: 16, marginTop: 12}}>
+            <SectionWithLine text="وضعیت تصاویر در انتظار بررسی" />
+            {pendingImages.map(img => (
+              <View
+                key={`pending-${img.id}`}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingVertical: 8,
+                }}>
+                <View style={{flex: 1, alignItems: 'flex-end'}}>
+                  <GlobalText>
+                    {img.moderationStatus === 'rejected'
+                      ? 'تصویر رد شده'
+                      : 'در انتظار تأیید'}
+                  </GlobalText>
+                  {renderVisibilityControl(img)}
+                </View>
+                <TouchableOpacity
+                  onPress={() => handleDeletePress(img)}
+                  style={styles.actionButtonDelete}>
+                  <GlobalText style={styles.actionText}>حذف</GlobalText>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        )}
+
         {fullImages.length > 0 && (
           <View>
             <SectionWithLine text="گالری تصاویر" />
@@ -314,7 +389,7 @@ const EditImg = () => {
                       setActiveImageIndex(index);
                       setIsSliderOpen(true);
                     }}>
-                    <Image
+                    <AuthorizedImage
                       source={{uri: img.url}}
                       style={[
                         styles.galleryImage,
@@ -332,7 +407,7 @@ const EditImg = () => {
                   <View style={styles.imageActions}>
                     {!img.isMain && (
                       <TouchableOpacity
-                        onPress={() => handleSelectMainImage(img.url)}
+                        onPress={() => handleSelectMainImage(img)}
                         style={styles.actionButton}>
                         <GlobalText style={styles.actionText}>اصلی</GlobalText>
                       </TouchableOpacity>
@@ -343,6 +418,7 @@ const EditImg = () => {
                       <GlobalText style={styles.actionText}>حذف</GlobalText>
                     </TouchableOpacity>
                   </View>
+                  {renderVisibilityControl(img)}
                 </View>
               ))}
             </ScrollView>
@@ -440,7 +516,7 @@ const getStyles = (theme: any) =>
       marginBottom: 16,
     },
     verifyButtons: {flexDirection: 'row-reverse', gap: 8, width: '100%'},
-    imageContainer: {marginHorizontal: 8, alignItems: 'center'},
+    imageContainer: {width: 190, marginHorizontal: 8, alignItems: 'center'},
     galleryImage: {
       width: 110,
       height: 110,

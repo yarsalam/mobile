@@ -4,6 +4,7 @@ import GlobalText from '../GlobalText';
 import LinearGradient from 'react-native-linear-gradient';
 import {getAgeFromShamsiBirthYear} from '../../utils/getShamsiYear';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import {useTheme} from '../../context/MainContext';
 
 interface User {
@@ -94,7 +95,7 @@ const UserCard: React.FC<UserCardProps> = ({
       )}
       {/* عکس با کلیک پروفایل */}
       <TouchableOpacity onPress={onProfilePress} activeOpacity={0.9}>
-        <Image source={avatarSource} style={styles.avatar} />
+        <AuthorizedImage source={avatarSource} style={styles.avatar} />
         {imageCount > 1 && (
           <View style={styles.imageCounter}>
             <GlobalText style={styles.imageCounterText}>

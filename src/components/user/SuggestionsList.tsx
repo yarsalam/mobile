@@ -1,8 +1,7 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   FlatList,
-  Image,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
@@ -10,6 +9,7 @@ import GlobalText from '../GlobalText';
 import {useTheme} from '../../context/MainContext';
 import {useAuth} from '../../context/AuthContext';
 import {getUserAvatarSource} from '../../utils/imageUtils';
+import AuthorizedImage from '../image/AuthorizedImage';
 import LoadingWrapper from '../LoadingWrapper';
 import {useNavigation} from '@react-navigation/native';
 import {useSuggestionsList} from '../../api/mutations/useSuggestionsList';
@@ -20,6 +20,7 @@ import {useSuperLikeMutation} from '../../api/intractions/mutations/useSuperLike
 import {usePassMutation} from '../../api/intractions/mutations/usePassMutation';
 import {useQueryClient} from '@tanstack/react-query';
 import EmptyState from '../EmptyState';
+import SuggestionReasonModal from './SuggestionReasonModal';
 
 interface Suggestion {
   id: number;
@@ -28,16 +29,36 @@ interface Suggestion {
   avatar: string | null;
   city?: string;
   gender?: string;
+  scoreComponents?: {
+    mutualPreferenceIncluded?: boolean;
+    profileIncluded?: boolean;
+    semanticIncluded?: boolean;
+    personalityIncluded?: boolean;
+    personalityFit?: number | null;
+    personalitySignalType?: 'tier_c' | 'text_estimate_uncalibrated' | string | null;
+    behaviorIncluded?: boolean;
+    geoIncluded?: boolean;
+    trustIncluded?: boolean;
+    probabilityIncluded?: boolean;
+    phaseIncluded?: boolean;
+  };
 }
 
 const SuggestionsList: React.FC = () => {
   const {theme} = useTheme();
   const styles = getStyles(theme);
+  const [selectedReason, setSelectedReason] = useState<Suggestion | null>(null);
   const {user} = useAuth();
   const userId = user?.id;
 
   // دریافت پیشنهادات از API
-  const {data: suggestions = [], isLoading} = useSuggestionsList(userId, 10);
+  const {
+    data: suggestions = [],
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useSuggestionsList(userId, 10);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const queryClient = useQueryClient();
@@ -77,14 +98,22 @@ const SuggestionsList: React.FC = () => {
     return (
       <TouchableOpacity
         activeOpacity={0.8}
-        onPress={() => navigation.navigate('UserProfile', {user: item})}
+        onPress={() => navigation.navigate('UserProfile', {user: item.id})}
         style={styles.card}>
-        <Image source={avatarSource} style={styles.avatar} />
+        <AuthorizedImage source={avatarSource} style={styles.avatar} />
         <GlobalText style={styles.name}>
           {item.nickname}
           {ageText}
         </GlobalText>
         {item.city && <GlobalText style={styles.city}>{item.city}</GlobalText>}
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`توضیح هوشمند دلیل معرفی ${item.nickname}`}
+          style={styles.reasonIconButton}
+          onPress={() => setSelectedReason(item)}>
+          <GlobalText style={styles.reasonIcon}>✨</GlobalText>
+        </TouchableOpacity>
 
         <View style={styles.actions}>
           <TouchableOpacity
@@ -111,9 +140,22 @@ const SuggestionsList: React.FC = () => {
     <View style={styles.wrapper}>
       <LoadingWrapper
         isLoading={isLoading}
+        isRefreshing={isFetching}
         hasData={suggestions.length > 0}
         skeletonType="suggestions"
         skeletonCount={3}
+        errorComponent={
+          isError ? (
+            <View style={{marginTop: 12, alignItems: 'center'}}>
+              <GlobalText>دریافت پیشنهادها با خطا مواجه شد.</GlobalText>
+              <TouchableOpacity
+                onPress={() => void refetch()}
+                accessibilityRole="button">
+                <GlobalText>تلاش دوباره</GlobalText>
+              </TouchableOpacity>
+            </View>
+          ) : undefined
+        }
         emptyComponent={emptyComponent}>
         <FlatList
           data={suggestions}
@@ -124,6 +166,12 @@ const SuggestionsList: React.FC = () => {
           contentContainerStyle={{paddingHorizontal: 10}}
         />
       </LoadingWrapper>
+      <SuggestionReasonModal
+        visible={selectedReason !== null}
+        nickname={selectedReason?.nickname ?? ''}
+        components={selectedReason?.scoreComponents}
+        onClose={() => setSelectedReason(null)}
+      />
     </View>
   );
 };
@@ -169,6 +217,22 @@ const getStyles = (theme: any) =>
       fontSize: 12,
       color: theme.colors.text,
       marginBottom: 10,
+    },
+    reasonIconButton: {
+      alignSelf: 'flex-end',
+      marginTop: 5,
+      marginBottom: 8,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.background,
+    },
+    reasonIcon: {
+      fontSize: 19,
     },
     actions: {
       flexDirection: 'row',

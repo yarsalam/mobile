@@ -64,6 +64,35 @@ export const useSendMessage = () => {
         queryKey: ['assistant-conversation', variables.convId],
       });
     },
+    onError: (_, variables) => {
+      // The backend persists the user message before attempting generation.
+      queryClient.invalidateQueries({
+        queryKey: ['assistant-conversation', variables.convId],
+      });
+    },
+  });
+};
+
+export const useRetryAssistantMessage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      convId,
+      messageId,
+    }: {
+      convId: number;
+      messageId: number;
+    }) => api.retryAssistantMessage(convId, messageId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['assistant-conversation', variables.convId],
+      });
+    },
+    onError: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['assistant-conversation', variables.convId],
+      });
+    },
   });
 };
 
@@ -78,4 +107,31 @@ export const useSuggestReply = () =>
       targetUserId?: number;
       message: string;
     }) => api.fetchSuggestReply(convId, message, targetUserId),
+  });
+
+export const useRewriteChatMessage = () =>
+  useMutation({
+    mutationFn: ({
+      targetUserId,
+      message,
+    }: {
+      targetUserId: number;
+      message: string;
+    }) => api.rewriteChatMessage(targetUserId, message),
+  });
+
+
+export const useProfileExplanation = () =>
+  useMutation({
+    mutationFn: (targetUserId: number) => api.fetchProfileExplanation(targetUserId),
+  });
+
+export const useCompatibilityExplanation = () =>
+  useMutation({
+    mutationFn: (targetUserId: number) => api.fetchCompatibilityExplanation(targetUserId),
+  });
+
+export const useConversationSummary = () =>
+  useMutation({
+    mutationFn: (targetUserId: number) => api.fetchConversationSummary(targetUserId),
   });

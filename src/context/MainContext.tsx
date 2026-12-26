@@ -11,7 +11,7 @@ interface MainContextType {
 const MainContext = createContext<MainContextType | undefined>(undefined);
 
 export const MainProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themeName, setThemeName] = useState('آبی ملایم'); // تم پیش‌فرض
+  const [themeName, setThemeName] = useState('سرمه‌ای متالیک'); // تم پیش‌فرض
 
   const theme = allThemes.find(t => t.name === themeName) || allThemes[0];
 

@@ -1,8 +1,9 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Alert} from 'react-native';
 import {useRoute, useNavigation, RouteProp} from '@react-navigation/native';
 import type {RootStackParamList} from '../../../types/rootStackParamList';
 import MainLayout from '../../theme/MainLayout';
+import AppLoading from '../../components/AppLoading';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
@@ -75,7 +76,7 @@ export default function PaymentMethod() {
       ) : null}
 
       {isLoading ? (
-        <ActivityIndicator color={theme.colors.primary} style={{marginTop: 40}} />
+        <AppLoading size="large" color={theme.colors.primary} style={{marginTop: 40}} />
       ) : (
         <View style={styles.methods}>
           <TouchableOpacity style={styles.method} onPress={() => handleSelectMethod('card')}>

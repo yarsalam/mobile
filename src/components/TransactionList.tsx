@@ -2,6 +2,7 @@ import {View, Text, FlatList, StyleSheet} from 'react-native';
 import {useTransactions} from '../api/mutations/transactions/useTransactions';
 import GlobalText from './GlobalText';
 import {useTheme} from '../context/MainContext';
+import AppLoading from './AppLoading';
 
 export default function TransactionList() {
   const {data, isLoading, isError} = useTransactions();
@@ -9,7 +10,7 @@ export default function TransactionList() {
   const styles = getStyles(theme);
   const color = theme.colors.text;
 
-  if (isLoading) return <Text>در حال بارگذاری...</Text>;
+  if (isLoading) return <AppLoading style={{padding: 20}} />;
   if (isError) {
     return (
       <GlobalText style={{color, textAlign: 'center', margin: 20}}>

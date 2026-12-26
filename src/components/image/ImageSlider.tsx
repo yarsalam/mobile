@@ -1,4 +1,5 @@
 import React, {useRef, useState} from 'react';
+import AuthorizedImage from './AuthorizedImage';
 import {
   Modal,
   View,
@@ -101,7 +102,7 @@ const ImageSlider = ({
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Image
+              <AuthorizedImage
                 source={{uri: item.url}}
                 style={{
                   width: width,

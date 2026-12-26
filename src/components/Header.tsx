@@ -8,6 +8,7 @@ import {useActiveTab} from '../lib/useActiveTab';
 import {useImageContext} from '../context/ImageContext';
 import {useAuth} from '../context/AuthContext';
 import {getUserAvatarSource} from '../utils/imageUtils';
+import AuthorizedImage from './image/AuthorizedImage';
 import GlobalText from './GlobalText';
 import {useFilter} from '../context/FilterContext';
 import {useGuidance} from '../api/mutations/assistant/aiAssistantHooks';
@@ -213,7 +214,7 @@ const Header: React.FC = () => {
         </View>
 
         <TouchableOpacity onPress={() => setIsDrawerOpen(!isDrawerOpen)}>
-          <Image
+          <AuthorizedImage
             source={avatarSource}
             style={styles.profileImage}
             resizeMode="cover"

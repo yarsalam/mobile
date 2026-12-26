@@ -1,9 +1,16 @@
-import React, {useEffect, useRef} from 'react';
-import {View, ScrollView, Dimensions, StyleSheet} from 'react-native';
+import React, {useCallback, useEffect, useRef} from 'react';
+import {
+  View,
+  ScrollView,
+  Dimensions,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import UserCard, {CARD_WIDTH} from './UserCard';
+import GlobalText from '../GlobalText';
 import PromotionCard from '../PromotionCard';
 import {useFeed} from '../../api/intractions/mutations/intractionsMutation';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import LoadingWrapper from '../LoadingWrapper';
 import {useHintTour} from '../hints/HintTourContext';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -20,6 +27,9 @@ const FeedSlider = () => {
   const {
     feed,
     isLoading,
+    isRefreshing,
+    error,
+    refreshFeed,
     handleLike,
     handleSuperLike,
     handlePass,
@@ -28,6 +38,12 @@ const FeedSlider = () => {
   } = useFeed(30);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshFeed();
+    }, [refreshFeed]),
+  );
 
   // ── اسلاید خودکار ──
   const currentIndexRef = useRef(0);
@@ -117,8 +133,21 @@ const FeedSlider = () => {
     <View style={styles.container}>
       <LoadingWrapper
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         hasData={feed.length > 0}
-        skeletonType="feed">
+        skeletonType="feed"
+        errorComponent={
+          error ? (
+            <View style={{alignItems: 'center', padding: 16}}>
+              <GlobalText>دریافت فید با خطا مواجه شد.</GlobalText>
+              <TouchableOpacity
+                onPress={() => void refreshFeed()}
+                accessibilityRole="button">
+                <GlobalText>تلاش دوباره</GlobalText>
+              </TouchableOpacity>
+            </View>
+          ) : undefined
+        }>
         <ScrollView
           ref={scrollRef}
           horizontal

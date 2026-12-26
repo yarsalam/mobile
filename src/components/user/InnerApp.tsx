@@ -19,6 +19,7 @@ import TelegramActivation from '../../pages/auth/TelegramActivation';
 import SelectChannel from '../../pages/auth/SelectChannel';
 import WhatsAppActivation from '../../pages/auth/WhatsAppActivation';
 import SettingsScreen from '../../pages/SettingsScreen';
+import PersonalityScreen from '../../pages/PersonalityScreen';
 import DisplaySettingsScreen from '../../pages/DisplaySettingsScreen';
 import ChatScreen from '../../pages/messages/ChatScreen';
 import SupportListScreen from '../../pages/tickets/SupportListScreen';
@@ -64,6 +65,7 @@ const InnerApp = ({initialRoute}: {initialRoute: keyof RootStackParamList}) => {
           <Stack.Screen name="Transactions" component={Transactions} />
           <Stack.Screen name="Basket" component={Basket} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="Personality" component={PersonalityScreen} />
           <Stack.Screen name="Chat" component={ChatScreen} />
           <Stack.Screen name="Deposit" component={DepositScreen} />
           <Stack.Screen

@@ -1,9 +1,13 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {fetchWithAuth} from '../../../lib/fetchWithAuth';
 
+export type TextAnalysisSource = 'profile' | 'messages' | 'assistant_prompts';
+
 export interface TextAnalysisConsent {
   enabled: boolean;
+  sources?: TextAnalysisSource[];
   policyVersion: string | null;
+  requiredPolicyVersion?: string;
   grantedAt: string | null;
   revokedAt: string | null;
 }
@@ -12,6 +16,15 @@ export interface OceanDimensionEstimate {
   score: number;
   confidence: number;
   evidence: string[];
+  evidenceRecords?: Array<{
+    sourceType: string;
+    sourceId: string;
+    sourceCreatedAt: string | null;
+    sourceTimeKind?: 'created_at' | 'updated_at';
+    extractedAt: string;
+    quote: string;
+    confidence: number;
+  }>;
   confidenceCalibration: 'uncalibrated';
 }
 
@@ -19,12 +32,17 @@ export interface TextOceanAssessment {
   status: string;
   source?: string;
   assessedAt?: string;
+  sourceTypes?: string[];
   matchingEligible: false;
   calibrated: false;
   input?: {
     profileCharacters?: number;
     ownMessageCount?: number;
+    assistantPromptCount?: number;
+    totalAuthoredMessageCount?: number;
     totalCharacters?: number;
+    sourceDocumentCount?: number;
+    sourceCounts?: Record<string, number>;
   };
   scores?: Partial<Record<
     'openness' | 'conscientiousness' | 'extraversion' | 'agreeableness' | 'neuroticism',
@@ -55,11 +73,12 @@ export async function getTextOceanEstimate() {
   );
 }
 
-export async function setTextAnalysisConsent(enabled: boolean) {
+export async function setTextAnalysisConsent(input: {enabled: boolean; sources?: TextAnalysisSource[]}) {
+  const body = input;
   return unwrap<TextAnalysisConsent>(
     await fetchWithAuth('/personality/text-analysis-consent', {
       method: 'PATCH',
-      body: JSON.stringify({enabled}),
+      body: JSON.stringify(body),
     }),
   );
 }
@@ -102,6 +121,8 @@ export function useSetTextAnalysisConsent() {
         });
       }
       await queryClient.invalidateQueries({queryKey: ESTIMATE_KEY});
+      await queryClient.invalidateQueries({queryKey: ['personality', 'combined-auxiliary-estimate']});
+      await queryClient.invalidateQueries({queryKey: ['personality', 'combined-auxiliary-estimate']});
     },
   });
 }
