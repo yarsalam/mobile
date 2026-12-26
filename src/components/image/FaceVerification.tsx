@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, TouchableOpacity, StyleSheet, Modal} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Modal, Switch} from 'react-native';
 import {launchCamera} from 'react-native-image-picker';
 import GlobalText from '../GlobalText';
 import {useRequestVerification} from '../../api/mutations/verification/useVerification';
@@ -9,10 +9,12 @@ import AppActionButton from '../AppActionButton';
 const FaceVerification = () => {
   const {mutate, isPending} = useRequestVerification();
   const [modalVisible, setModalVisible] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const {theme} = useTheme();
   const styles = getStyles(theme);
 
   const handleOpenCamera = () => {
+    if (!consentAccepted) return;
     setModalVisible(false);
     launchCamera(
       {
@@ -60,9 +62,17 @@ const FaceVerification = () => {
             ]}>
             <GlobalText style={styles.modalTitle}>تأیید چهره</GlobalText>
             <GlobalText style={styles.modalMessage}>
-              برای تأیید هویت، یک عکس سلفی از چهرهٔ خود بگیرید. این عکس با عکس
-              اصلی پروفایل شما مقایسه خواهد شد.
+              تصویر سلفی شما فقط برای مقایسه شباهت چهره با تصویر اصلیِ تأییدشده پروفایل استفاده می‌شود. این فرایند زنده‌بودن یا هویت رسمی شما را اثبات نمی‌کند.
             </GlobalText>
+            <View style={styles.consentRow}>
+              <Switch
+                value={consentAccepted}
+                onValueChange={setConsentAccepted}
+              />
+              <GlobalText style={styles.consentText}>
+                با پردازش تصویر سلفی برای این مقایسه موافقم.
+              </GlobalText>
+            </View>
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={[styles.modalButton, styles.cancelButton]}
@@ -70,7 +80,12 @@ const FaceVerification = () => {
                 <GlobalText style={styles.cancelText}>انصراف</GlobalText>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButton, styles.confirmButton]}
+                style={[
+                  styles.modalButton,
+                  styles.confirmButton,
+                  !consentAccepted && styles.disabledButton,
+                ]}
+                disabled={!consentAccepted}
                 onPress={handleOpenCamera}>
                 <GlobalText style={styles.confirmText}>
                   باز کردن دوربین
@@ -126,6 +141,23 @@ const getStyles = (theme: any) =>
       lineHeight: 22,
       marginBottom: 20,
       color: '#555',
+    },
+    consentRow: {
+      width: '100%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 16,
+      gap: 8,
+    },
+    consentText: {
+      flex: 1,
+      textAlign: 'right',
+      fontSize: 13,
+      color: theme.colors.text,
+    },
+    disabledButton: {
+      opacity: 0.45,
     },
     modalButtons: {
       flexDirection: 'row',
