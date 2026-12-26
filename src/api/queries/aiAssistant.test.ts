@@ -1,5 +1,11 @@
 import {fetchWithAuth} from '../../lib/fetchWithAuth';
-import {fetchSuggestReply, retryAssistantMessage} from './aiAssistant';
+import {
+  fetchSuggestReply,
+  retryAssistantMessage,
+  fetchProfileExplanation,
+  fetchCompatibilityExplanation,
+  fetchConversationSummary,
+} from './aiAssistant';
 
 jest.mock('../../lib/fetchWithAuth', () => ({
   fetchWithAuth: jest.fn(),
@@ -64,7 +70,6 @@ describe('AI product feature API contracts', () => {
   });
 
   it('requests profile explanation for the selected target user', async () => {
-    const {fetchProfileExplanation} = await import('./aiAssistant');
     await fetchProfileExplanation(27);
     expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/profile-explanation', {
       method: 'POST',
@@ -73,7 +78,6 @@ describe('AI product feature API contracts', () => {
   });
 
   it('requests compatibility explanation for the selected target user', async () => {
-    const {fetchCompatibilityExplanation} = await import('./aiAssistant');
     await fetchCompatibilityExplanation(28);
     expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/compatibility-explanation', {
       method: 'POST',
@@ -82,7 +86,6 @@ describe('AI product feature API contracts', () => {
   });
 
   it('requests a summary for the current conversation peer', async () => {
-    const {fetchConversationSummary} = await import('./aiAssistant');
     await fetchConversationSummary(29);
     expect(mockedFetch).toHaveBeenCalledWith('/ai-assistant/conversation-summary', {
       method: 'POST',

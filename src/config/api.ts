@@ -7,4 +7,4 @@
  *
  * DNS, TLS and backend availability still need to be verified separately.
  */
-export const API_BASE_URL = 'http://10.0.2.2:5003';
+export const API_BASE_URL = 'http://10.0.2.2:5001';

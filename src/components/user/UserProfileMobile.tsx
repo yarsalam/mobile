@@ -426,7 +426,7 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                             : (result?.limitations || ['اطلاعات کافی در پروفایل وجود ندارد.']).join('\n'),
                         ),
                         onError: () => Alert.alert('تحلیل در دسترس نیست', 'لطفاً کمی بعد دوباره تلاش کنید.'),
-                      })} }])}>
+                      })}])}>
                       <GlobalText style={{color: theme.colors.primary, fontSize: 13}}>
                         {profileExplanation.isPending ? 'در حال تحلیل…' : 'شناخت پروفایل با هوش مصنوعی'}
                       </GlobalText>
@@ -448,7 +448,7 @@ const UserProfileMobile = ({user: passedUser}: {user?: any}) => {
                             : (result?.explanation || 'اطلاعات کافی برای مقایسه وجود ندارد.'),
                         ),
                         onError: () => Alert.alert('مقایسه در دسترس نیست', 'لطفاً کمی بعد دوباره تلاش کنید.'),
-                      })} }])}>
+                      })}])}>
                       <GlobalText style={{color: theme.colors.primary, fontSize: 13}}>
                         {compatibilityExplanation.isPending ? 'در حال مقایسه…' : 'توضیح سازگاری'}
                       </GlobalText>
