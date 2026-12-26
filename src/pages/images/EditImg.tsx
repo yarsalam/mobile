@@ -371,12 +371,12 @@ const EditImg = () => {
                               img.moderationStatus === 'flagged'
                             ? 'نیازمند بررسی ایمنی'
                             : 'در انتظار تأیید مدیر'}
+                  </GlobalText>
                   {typeof img.aiQualityScore === 'number' && (
                     <GlobalText>
                       امتیاز کیفیت تصویر: {Math.round(img.aiQualityScore)}
                     </GlobalText>
                   )}
-                  </GlobalText>
                   {renderVisibilityControl(img)}
                 </View>
                 <TouchableOpacity
