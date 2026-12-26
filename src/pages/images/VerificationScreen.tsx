@@ -16,7 +16,7 @@ const VerificationScreen = () => {
       <View style={styles.container}>
         {isError ? (
           <GlobalText style={styles.infoText}>
-            سرویس وضعیت و درخواست تأیید هویت هنوز در API کاربر فعال نشده است؛ در حال حاضر امکان ثبت یا تأیید درخواست از داخل اپ وجود ندارد.
+            دریافت وضعیت تأیید چهره ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.
           </GlobalText>
         ) : status?.verified ? (
           <GlobalText style={styles.successText}>
@@ -26,8 +26,7 @@ const VerificationScreen = () => {
         ) : (
           <>
             <GlobalText style={styles.infoText}>
-              برای افزایش اعتماد سایر کاربران، هویت خود را با یک عکس سلفی تأیید
-              کنید.
+              با رضایت شما، شباهت چهره سلفی با تصویر اصلیِ تأییدشده پروفایل بررسی می‌شود. این بررسی، مدرک هویت رسمی یا تشخیص زنده‌بودن نیست.
             </GlobalText>
             <FaceVerification />
           </>
