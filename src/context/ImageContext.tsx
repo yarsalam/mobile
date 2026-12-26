@@ -49,6 +49,14 @@ export const ImageProvider = ({children}: {children: React.ReactNode}) => {
     queryKey: ['my-images', user?.id],
     queryFn: () => fetchUserImages(user?.id || ''),
     enabled: !!user?.id,
+    refetchInterval: query => {
+      const currentImages = query.state.data?.images ?? [];
+      const hasPendingAnalysis = currentImages.some((image: any) =>
+        image.aiAnalysisStatus === 'pending' ||
+        image.aiAnalysisStatus === 'processing',
+      );
+      return hasPendingAnalysis ? 3000 : false;
+    },
   });
 
   // This context is the authenticated owner's management view.
