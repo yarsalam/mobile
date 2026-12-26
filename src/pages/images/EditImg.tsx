@@ -361,7 +361,21 @@ const EditImg = () => {
                   <GlobalText>
                     {img.moderationStatus === 'rejected'
                       ? 'تصویر رد شده'
-                      : 'در انتظار تأیید'}
+                      : img.aiAnalysisStatus === 'failed' ||
+                          img.aiSafetyStatus === 'unavailable'
+                        ? 'تحلیل ایمنی ناموفق بود؛ تصویر مخفی می‌ماند'
+                        : img.aiAnalysisStatus === 'pending' ||
+                            img.aiAnalysisStatus === 'processing'
+                          ? 'در حال تحلیل ایمنی تصویر'
+                          : img.aiSafetyStatus === 'flagged' ||
+                              img.moderationStatus === 'flagged'
+                            ? 'نیازمند بررسی ایمنی'
+                            : 'در انتظار تأیید مدیر'}
+                  {typeof img.aiQualityScore === 'number' && (
+                    <GlobalText>
+                      امتیاز کیفیت تصویر: {Math.round(img.aiQualityScore)}
+                    </GlobalText>
+                  )}
                   </GlobalText>
                   {renderVisibilityControl(img)}
                 </View>
