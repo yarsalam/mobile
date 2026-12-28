@@ -5,6 +5,8 @@ const BASE = '/feedback';
 export const submitFeedback = (data: {
   userId: number;
   feature: string;
+  outputId: string;
+  modelVersion: string;
   phase?: number;
   feedbackType?: string;
   impactScore?: number;

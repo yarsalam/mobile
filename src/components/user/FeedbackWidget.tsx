@@ -6,23 +6,50 @@ import {useQuickFeedback} from '../../api/mutations/aiFeedback/useFeedback';
 interface Props {
   feature: string;
   context?: string;
+  outputId?: string;
+  modelVersion?: string;
 }
 
-const FeedbackWidget: React.FC<Props> = ({feature, context}) => {
+const FeedbackWidget: React.FC<Props> = ({
+  feature,
+  context,
+  outputId,
+  modelVersion,
+}) => {
   const {send} = useQuickFeedback();
 
+  // A feedback record without output/model provenance cannot be traced to
+  // the AI result that produced it, so do not submit an unlinked rating.
+  if (!outputId || !modelVersion) return null;
+
   const handleRate = (score: number) => {
-    send(feature, {score}, {context: {source: context}});
+    send(
+      feature,
+      {score},
+      {
+        outputId,
+        modelVersion,
+        context: {source: context, outputId, modelVersion},
+      },
+    );
   };
 
   return (
     <View style={styles.container}>
-      <GlobalText style={styles.label}>آیا این مفید بود؟</GlobalText>
+      <GlobalText style={styles.label}>آیا این پاسخ مفید بود؟</GlobalText>
       <View style={styles.row}>
-        <TouchableOpacity onPress={() => handleRate(0)} style={styles.btn}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="این پاسخ مفید نبود"
+          onPress={() => handleRate(0)}
+          style={styles.btn}>
           <GlobalText style={styles.emoji}>👎</GlobalText>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => handleRate(1)} style={styles.btn}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="این پاسخ مفید بود"
+          onPress={() => handleRate(1)}
+          style={styles.btn}>
           <GlobalText style={styles.emoji}>👍</GlobalText>
         </TouchableOpacity>
       </View>
