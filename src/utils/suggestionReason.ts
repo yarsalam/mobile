@@ -42,19 +42,21 @@ export function buildSuggestionReason(
   const hasPersonalityScore =
     typeof components.personalityFit === 'number' &&
     Number.isFinite(components.personalityFit);
+  const personalityWasUsed =
+    components.personalityIncluded === true || hasPersonalityScore;
 
   let personality: string;
 
-  if (hasPersonalityScore && components.personalitySignalType === 'combined') {
+  if (personalityWasUsed && components.personalitySignalType === 'combined') {
     personality =
       'سیگنال شخصیت‌شناسی مبتنی بر پرسش‌نامه و تحلیل متون، هر دو در امتیاز سازگاری این پیشنهاد استفاده شده‌اند. برآورد متنی تخمینی و غیرکالیبره است.';
-  } else if (hasPersonalityScore && components.personalitySignalType === 'text_estimate_uncalibrated') {
+  } else if (personalityWasUsed && components.personalitySignalType === 'text_estimate_uncalibrated') {
     personality =
       'سیگنال شخصیت‌شناسی مبتنی بر تحلیل متون در امتیاز سازگاری این پیشنهاد استفاده شده است. این برآورد تخمینی و غیرکالیبره است و به معنی تأیید اعتبارسنجی‌شده Tier-C یا استفاده از پرسش‌نامه نیست.';
-  } else if (hasPersonalityScore && components.personalitySignalType === 'tier_c') {
+  } else if (personalityWasUsed && components.personalitySignalType === 'tier_c') {
     personality =
       'سیگنال شخصیت‌شناسی اعتبارسنجی‌شده Tier-C در امتیاز سازگاری این پیشنهاد استفاده شده است.';
-  } else if (hasPersonalityScore) {
+  } else if (personalityWasUsed) {
     personality =
       'امتیاز شخصیت‌شناسی در پاسخ سرور وجود دارد، اما نوع سیگنال آن مشخص نیست؛ بنابراین جزئیات منبع قابل تأیید نیست.';
   } else if (components.personalityIncluded === true) {
@@ -70,7 +72,7 @@ export function buildSuggestionReason(
 
   return {
     detailsAvailable: true,
-    criteria,
+    criteria: criteria.slice(0, 3),
     personality,
   };
 }

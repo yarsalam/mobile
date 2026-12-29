@@ -71,3 +71,15 @@ describe('personality signal explanation', () => {
     expect(reason.personality).not.toContain('استفاده نشده');
   });
 });
+
+
+describe('public recommendation reason contract', () => {
+  it('limits visible reasons to at most three and does not need internal numeric scores', () => {
+    const reason = buildSuggestionReason({
+      mutualPreferenceIncluded: true, profileIncluded: true, behaviorIncluded: true,
+      geoIncluded: true, personalityIncluded: true, personalitySignalType: 'combined',
+    });
+    expect(reason.criteria).toHaveLength(3);
+    expect(reason.personality).toContain('پرسش‌نامه و تحلیل متون');
+  });
+});
