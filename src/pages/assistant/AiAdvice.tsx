@@ -10,7 +10,7 @@ import AppLoading from '../../components/AppLoading';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
-import {useAdvice} from '../../api/mutations/assistant/aiAssistantHooks';
+import {useAdvice, useSelfProfileAnalysis} from '../../api/mutations/assistant/aiAssistantHooks';
 import FeedbackWidget from '../../components/user/FeedbackWidget';
 
 
@@ -19,6 +19,7 @@ const AiAdvice = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const startConversation = useStartConversation();
+  const selfProfileAnalysis = useSelfProfileAnalysis();
 
   const handlePlanningConversation = () => {
     startConversation.mutate(
@@ -68,6 +69,43 @@ const AiAdvice = () => {
           </View>
         )}
         <SectionWithLine text="مشاوره هوشمند" />
+
+        <View style={[styles.card, {backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border}]}>
+          <GlobalText style={styles.sectionTitle}>تحلیل پروفایل خودم</GlobalText>
+          <GlobalText>
+            با درخواست تحلیل، رضایت می‌دهید فقط بخش‌های قابل‌نمایش پروفایل خودتان برای همین درخواست بررسی شوند؛ پیام‌های خصوصی و اطلاعات حساس استفاده نمی‌شوند.
+          </GlobalText>
+          <AppActionButton
+            onPress={() => selfProfileAnalysis.mutate()}
+            loading={selfProfileAnalysis.isPending}
+            disabled={selfProfileAnalysis.isPending}
+            accessibilityLabel="تحلیل پروفایل خودم"
+            style={{marginTop: 12, backgroundColor: theme.colors.primary}}
+            indicatorColor="#fff">
+            <GlobalText style={{color: '#fff'}}>تحلیل پروفایل من</GlobalText>
+          </AppActionButton>
+          {selfProfileAnalysis.isError && (
+            <GlobalText style={{marginTop: 10, color: '#c62828'}}>تحلیل فعلاً در دسترس نیست؛ بعداً دوباره تلاش کنید.</GlobalText>
+          )}
+          {selfProfileAnalysis.data?.status === 'insufficient_data' && (
+            <GlobalText style={{marginTop: 10}}>اطلاعات قابل استفاده کافی نیست. ابتدا بخش‌های معرفی، علایق یا ارزش‌های خودتان را تکمیل کنید.</GlobalText>
+          )}
+          {selfProfileAnalysis.data?.status === 'ready' && (
+            <View style={{marginTop: 12}}>
+              <GlobalText style={{fontWeight: 'bold'}}>خلاصه</GlobalText>
+              <GlobalText>{selfProfileAnalysis.data.summary}</GlobalText>
+              {selfProfileAnalysis.data.evidence?.map((item: any, index: number) => (
+                <GlobalText key={`evidence-${index}`} style={{marginTop: 6}}>• {item.observation} ({item.source})</GlobalText>
+              ))}
+              {selfProfileAnalysis.data.suggestions?.map((item: any, index: number) => (
+                <GlobalText key={`suggestion-${index}`} style={{marginTop: 6}}>پیشنهاد: {item.suggestion}</GlobalText>
+              ))}
+              {selfProfileAnalysis.data.limitations?.map((item: string, index: number) => (
+                <GlobalText key={`limitation-${index}`} style={styles.stepImpact}>{item}</GlobalText>
+              ))}
+            </View>
+          )}
+        </View>
 
         <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
           <GlobalText style={styles.sectionTitle}>
