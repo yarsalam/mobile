@@ -10,7 +10,7 @@ import AppLoading from '../../components/AppLoading';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import {useTheme} from '../../context/MainContext';
-import {useAdvice, useSelfProfileAnalysis} from '../../api/mutations/assistant/aiAssistantHooks';
+import {useAdvice, useSelfProfileAnalysis, useProfileCompletenessGuidance} from '../../api/mutations/assistant/aiAssistantHooks';
 import FeedbackWidget from '../../components/user/FeedbackWidget';
 
 
@@ -20,6 +20,7 @@ const AiAdvice = () => {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const startConversation = useStartConversation();
   const selfProfileAnalysis = useSelfProfileAnalysis();
+  const {data: completenessGuidance, isLoading: completenessLoading, isError: completenessError} = useProfileCompletenessGuidance();
 
   const handlePlanningConversation = () => {
     startConversation.mutate(
@@ -69,6 +70,27 @@ const AiAdvice = () => {
           </View>
         )}
         <SectionWithLine text="مشاوره هوشمند" />
+
+        <View style={[styles.card, {backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border}]}>
+          <GlobalText style={styles.sectionTitle}>راهنمای اختیاری تکمیل پروفایل</GlobalText>
+          {completenessLoading ? (
+            <AppLoading size="small" />
+          ) : completenessError ? (
+            <GlobalText>راهنمای تکمیل پروفایل فعلاً در دسترس نیست.</GlobalText>
+          ) : completenessGuidance?.status === 'complete' ? (
+            <GlobalText>بخش‌های اختیاری معرفی، علایق، ارزش‌ها و انتظارات از رابطه اطلاعات دارند.</GlobalText>
+          ) : (
+            completenessGuidance?.optionalSuggestions?.map((item: any) => (
+              <View key={item.field} style={styles.step}>
+                <GlobalText style={{fontWeight: 'bold'}}>{item.label}</GlobalText>
+                <GlobalText>{item.suggestion}</GlobalText>
+              </View>
+            ))
+          )}
+          <GlobalText style={styles.stepImpact}>
+            {completenessGuidance?.note ?? 'تکمیل این بخش‌ها اختیاری است؛ اطلاعات خصوصی یا حساس معیار تکمیل نیستند.'}
+          </GlobalText>
+        </View>
 
         <View style={[styles.card, {backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border}]}>
           <GlobalText style={styles.sectionTitle}>تحلیل پروفایل خودم</GlobalText>

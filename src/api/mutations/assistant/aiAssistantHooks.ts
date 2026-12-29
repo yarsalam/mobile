@@ -138,3 +138,9 @@ export const useConversationSummary = () =>
 
 export const useSelfProfileAnalysis = () =>
   useMutation({ mutationFn: () => api.fetchSelfProfileAnalysis() });
+
+export const useProfileCompletenessGuidance = () =>
+  useQuery({
+    queryKey: ['assistant-profile-completeness-guidance'],
+    queryFn: () => api.fetchProfileCompletenessGuidance(),
+  });

@@ -79,3 +79,7 @@ export const fetchSelfProfileAnalysis = () =>
     method: 'POST',
     body: JSON.stringify({consent: true}),
   });
+
+// AI-027: optional guidance from non-sensitive own-profile sections only.
+export const fetchProfileCompletenessGuidance = () =>
+  fetchWithAuth(`${BASE}/profile-completeness-guidance`);
