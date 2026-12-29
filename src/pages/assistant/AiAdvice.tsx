@@ -95,7 +95,7 @@ const AiAdvice = () => {
         <View style={[styles.card, {backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border}]}>
           <GlobalText style={styles.sectionTitle}>تحلیل پروفایل خودم</GlobalText>
           <GlobalText>
-            با درخواست تحلیل، رضایت می‌دهید فقط بخش‌های قابل‌نمایش پروفایل خودتان برای همین درخواست بررسی شوند؛ پیام‌های خصوصی و اطلاعات حساس استفاده نمی‌شوند.
+            با درخواست تحلیل، رضایت می‌دهید بخش‌های معرفی، علایق، ارزش‌ها و انتظارات پروفایل خودتان برای همین درخواست به سرویس هوش مصنوعی بیرونی ارسال شوند؛ پیام‌های خصوصی و اطلاعات حساس استفاده نمی‌شوند.
           </GlobalText>
           <AppActionButton
             onPress={() => selfProfileAnalysis.mutate()}
