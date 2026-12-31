@@ -135,3 +135,12 @@ export const useConversationSummary = () =>
   useMutation({
     mutationFn: (targetUserId: number) => api.fetchConversationSummary(targetUserId),
   });
+
+export const useSelfProfileAnalysis = () =>
+  useMutation({ mutationFn: () => api.fetchSelfProfileAnalysis() });
+
+export const useProfileCompletenessGuidance = () =>
+  useQuery({
+    queryKey: ['assistant-profile-completeness-guidance'],
+    queryFn: () => api.fetchProfileCompletenessGuidance(),
+  });

@@ -72,3 +72,14 @@ export const fetchConversationSummary = (targetUserId: number) =>
     method: 'POST',
     body: JSON.stringify({targetUserId}),
   });
+
+// AI-023: explicit, one-request consent for analysis of the authenticated user's own profile.
+export const fetchSelfProfileAnalysis = () =>
+  fetchWithAuth(`${BASE}/self-profile-analysis`, {
+    method: 'POST',
+    body: JSON.stringify({consent: true}),
+  });
+
+// AI-027: optional guidance from non-sensitive own-profile sections only.
+export const fetchProfileCompletenessGuidance = () =>
+  fetchWithAuth(`${BASE}/profile-completeness-guidance`);
