@@ -154,7 +154,16 @@ const AiAdvice = () => {
             </GlobalText>
           )}
         </View>
-        {advice?.generationStatus === 'personalized' && <FeedbackWidget feature="assistant" context="guidance" outputId={advice.outputId} modelVersion={advice.modelVersion} />}
+        {advice?.generationStatus === 'personalized' &&
+          advice.outputId &&
+          advice.modelVersion && (
+            <FeedbackWidget
+              feature="assistant"
+              context="ai_advice"
+              outputId={advice.outputId}
+              modelVersion={advice.modelVersion}
+            />
+          )}
         {/* خلاصه */}
         <View style={[styles.card, {backgroundColor: theme.colors.card}]}>
           <GlobalText style={styles.sectionTitle}>خلاصه وضعیت</GlobalText>

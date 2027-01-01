@@ -1,33 +1,37 @@
 import React from 'react';
 import {View, StyleSheet} from 'react-native';
-import { useVerificationStatus } from '../../api/mutations/verification/useVerification';
+import {useVerificationStatus} from '../../api/mutations/verification/useVerification';
 import MainLayout from '../../theme/MainLayout';
 import SectionWithLine from '../../components/SectionWithLine';
 import GlobalText from '../../components/GlobalText';
 import FaceVerification from '../../components/image/FaceVerification';
 
-
 const VerificationScreen = () => {
-  const {data: status, isError} = useVerificationStatus();
+  const {data: status, isError, isLoading} = useVerificationStatus();
 
   return (
     <MainLayout>
-      <SectionWithLine text="تأیید هویت" />
+      <SectionWithLine text="مقایسه شباهت چهره" />
       <View style={styles.container}>
-        {isError ? (
+        {isLoading ? (
           <GlobalText style={styles.infoText}>
-            سرویس وضعیت و درخواست تأیید هویت هنوز در API کاربر فعال نشده است؛ در حال حاضر امکان ثبت یا تأیید درخواست از داخل اپ وجود ندارد.
+            در حال دریافت وضعیت...
+          </GlobalText>
+        ) : isError ? (
+          <GlobalText style={styles.infoText}>
+            دریافت وضعیت مقایسه چهره ممکن نشد. لطفاً اتصال خود را بررسی و
+            دوباره تلاش کنید.
           </GlobalText>
         ) : status?.verified ? (
           <GlobalText style={styles.successText}>
-            ✅ حساب شما قبلاً تأیید شده است
-            {status.badge && ` (${status.badge})`}
+            ✅ مقایسه شباهت چهره با موفقیت انجام شده است
+            {status.badge ? ` (${status.badge})` : ''}
           </GlobalText>
         ) : (
           <>
             <GlobalText style={styles.infoText}>
-              برای افزایش اعتماد سایر کاربران، هویت خود را با یک عکس سلفی تأیید
-              کنید.
+              در این فرایند، شباهت عکس سلفی شما با عکس اصلی تأییدشده پروفایل
+              بررسی می‌شود. این بررسی به معنی اثبات هویت یا زنده‌بودن فرد نیست.
             </GlobalText>
             <FaceVerification />
           </>
@@ -52,6 +56,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#4CAF50',
     fontWeight: 'bold',
+    textAlign: 'center',
   },
 });
 
