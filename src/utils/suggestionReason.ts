@@ -47,7 +47,10 @@ export function buildSuggestionReason(
 
   let personality: string;
 
-  if (personalityWasUsed && components.personalitySignalType === 'combined') {
+  if (components.personalityIncluded === true && !hasPersonalityScore && !components.personalitySignalType) {
+    personality =
+      'طبق اعلام سرور، سیگنال شخصیت‌شناسی در امتیاز سازگاری این پیشنهاد دخیل بوده است؛ اما نوع و منبع سیگنال در پاسخ مشخص نشده است.';
+  } else if (personalityWasUsed && components.personalitySignalType === 'combined') {
     personality =
       'سیگنال شخصیت‌شناسی مبتنی بر پرسش‌نامه و تحلیل متون، هر دو در امتیاز سازگاری این پیشنهاد استفاده شده‌اند. برآورد متنی تخمینی و غیرکالیبره است.';
   } else if (personalityWasUsed && components.personalitySignalType === 'text_estimate_uncalibrated') {
